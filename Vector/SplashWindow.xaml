@@ -22,7 +22,7 @@
         <TextBlock Text="VECTOR" FontSize="28" FontWeight="Bold"
                    Foreground="#F1F0F7" HorizontalAlignment="Center"
                    FontFamily="Cascadia Mono, Consolas, Courier New"/>
-        <TextBlock Text="// OSINT SUITE" FontSize="12" FontWeight="Medium"
+        <TextBlock Text="OSINT WORKBENCH" FontSize="11" FontWeight="Medium"
                    Foreground="#A78BFA" HorizontalAlignment="Center"
                    FontFamily="Cascadia Mono, Consolas, Courier New"
                    Margin="0,3,0,0"/>

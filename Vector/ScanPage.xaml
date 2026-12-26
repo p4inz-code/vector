@@ -15,7 +15,7 @@
     <Grid Grid.Row="0">
       <StackPanel>
         <TextBlock Text="New Scan" Style="{StaticResource H1}"/>
-        <TextBlock Text="Authorized reconnaissance and vulnerability assessment"
+        <TextBlock Text="OSINT and attack-surface intelligence scan"
                    Style="{StaticResource Body}" Margin="0,4,0,0"/>
       </StackPanel>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
@@ -24,9 +24,9 @@
                 Style="{StaticResource BtnDanger}"
                 Visibility="Collapsed" Click="OnCancel"
                 Padding="14,8" Margin="0,0,10,0"/>
-        <Button x:Name="BtnScan" Content="◈  Start Scan"
+        <Button x:Name="BtnScan" Content="Start Scan"
                 Style="{StaticResource BtnPrimary}"
-                Width="150" Height="40" Click="OnStartScan"/>
+                Width="140" Height="40" Click="OnStartScan"/>
       </StackPanel>
     </Grid>
 
@@ -185,6 +185,9 @@
             <Button Content="JSON" Style="{StaticResource BtnGhost}"
                     Padding="12,6" FontSize="11"
                     Margin="0,0,6,0" Click="OnExportJson"/>
+            <Button Content="CSV" Style="{StaticResource BtnGhost}"
+                    Padding="12,6" FontSize="11"
+                    Margin="0,0,6,0" Click="OnExportCsv"/>
             <Button Content="Report" Style="{StaticResource BtnGhost}"
                     Padding="12,6" FontSize="11"
                     Click="OnExportText"/>

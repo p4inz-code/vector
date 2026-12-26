@@ -93,7 +93,7 @@
                 </Style>
               </TextBox.Style>
             </TextBox>
-            <Button Grid.Column="2" Content="◈  Start Scan"
+            <Button Grid.Column="2" Content="Start Scan"
                     Style="{StaticResource BtnPrimary}"
                     Height="42" Click="OnQuickScan"/>
           </Grid>

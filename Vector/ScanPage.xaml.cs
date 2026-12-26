@@ -233,5 +233,30 @@ namespace Vector
                 }
             }
         }
+
+        private void OnExportCsv(object sender, RoutedEventArgs e)
+        {
+            if (!_engine.Findings.Any())
+            { ToastService.Show("No findings to export.", ToastKind.Warn); return; }
+
+            var dlg = new SaveFileDialog
+            {
+                Filter   = "CSV IOC Report|*.csv",
+                FileName = $"vector_{_engine.Target}_{DateTime.Now:yyyyMMdd}",
+            };
+            if (dlg.ShowDialog() == true)
+            {
+                try
+                {
+                    ReportExporter.ExportCsv(
+                        _engine.Target, _engine.Findings, dlg.FileName);
+                    ToastService.Show("CSV report exported.", ToastKind.Success);
+                }
+                catch (Exception ex)
+                {
+                    ToastService.Show($"Export failed: {ex.Message}", ToastKind.Error);
+                }
+            }
+        }
     }
 }

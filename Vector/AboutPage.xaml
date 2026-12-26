@@ -17,7 +17,7 @@
     <TextBlock Text="VECTOR" FontSize="34" FontWeight="Bold"
                Foreground="#F1F0F7" HorizontalAlignment="Center"
                FontFamily="Cascadia Mono, Consolas, Courier New"/>
-    <TextBlock Text="// OSINT SUITE" FontSize="13" FontWeight="Medium"
+    <TextBlock Text="OSINT WORKBENCH" FontSize="12" FontWeight="Medium"
                Foreground="#A78BFA" HorizontalAlignment="Center"
                FontFamily="Cascadia Mono, Consolas, Courier New"
                Margin="0,4,0,0"/>
@@ -62,9 +62,9 @@
       </StackPanel>
       <Border Grid.Column="1" Background="#22222E"/>
       <StackPanel Grid.Column="2" HorizontalAlignment="Center">
-        <TextBlock Text="7" FontSize="26" FontWeight="Bold"
+        <TextBlock Text="GPLv3" FontSize="24" FontWeight="Bold"
                    Foreground="#A78BFA" HorizontalAlignment="Center"/>
-        <TextBlock Text="Day Trial" FontSize="11" Foreground="#4E4D5E"
+        <TextBlock Text="Open Source" FontSize="11" Foreground="#4E4D5E"
                    HorizontalAlignment="Center"/>
       </StackPanel>
       <Border Grid.Column="3" Background="#22222E"/>
