@@ -37,7 +37,9 @@ Light theme:
 - No bounce or overshoot.
 - All motion is disabled when `AppSettings.ReduceMotion` or Windows `ClientAreaAnimation` is off.
 
-## Custom Controls and Exceptions (P4INZ_RULES #1)
+## Custom Controls (P4INZ_RULES #1)
 
-- Modal alerts and confirmations use `VectorDialog` (`Vector/VectorDialog.cs`) instead of OS `MessageBox`.
-- Temporary exception: `SaveFileDialog` in `ScanPage.xaml.cs` remains until a custom file picker is implemented.
+- Zero OS-native UI controls: custom `ControlTemplate`s for `ComboBox`, `ComboBoxItem`, `CheckBox`, `ScrollBar`, `ToolTip`, and `ContextMenu` in `Vector/App.xaml`.
+- Custom `VectorDialog` (`Vector/VectorDialog.cs`) replaces OS `MessageBox`.
+- Custom `VectorSaveDialog` (`Vector/VectorSaveDialog.cs`) replaces OS `SaveFileDialog`.
+- Custom WPF tray popup (`Vector/TrayService.cs`) replaces WinForms `ContextMenuStrip`.

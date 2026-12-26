@@ -1,5 +1,3 @@
-using Microsoft.Win32;
-
 namespace Vector
 {
     public partial class ScanPage : System.Windows.Controls.Page
@@ -189,17 +187,16 @@ namespace Vector
             if (!_engine.Findings.Any())
             { ToastService.Show("No findings to export.", ToastKind.Warn); return; }
 
-            var dlg = new SaveFileDialog
-            {
-                Filter   = "JSON Report|*.json",
-                FileName = $"vector_{_engine.Target}_{DateTime.Now:yyyyMMdd}",
-            };
-            if (dlg.ShowDialog() == true)
+            var path = VectorSaveDialog.ShowSave(
+                "Export JSON Report",
+                $"vector_{_engine.Target}_{DateTime.Now:yyyyMMdd}",
+                ".json");
+            if (path is not null)
             {
                 try
                 {
                     ReportExporter.ExportJson(
-                        _engine.Target, _engine.Findings, _engine.RiskScore, dlg.FileName);
+                        _engine.Target, _engine.Findings, _engine.RiskScore, path);
                     ToastService.Show("JSON report exported.", ToastKind.Success);
                 }
                 catch (Exception ex)
@@ -214,17 +211,16 @@ namespace Vector
             if (!_engine.Findings.Any())
             { ToastService.Show("No findings to export.", ToastKind.Warn); return; }
 
-            var dlg = new SaveFileDialog
-            {
-                Filter   = "Text Report|*.txt",
-                FileName = $"vector_{_engine.Target}_{DateTime.Now:yyyyMMdd}",
-            };
-            if (dlg.ShowDialog() == true)
+            var path = VectorSaveDialog.ShowSave(
+                "Export Text Report",
+                $"vector_{_engine.Target}_{DateTime.Now:yyyyMMdd}",
+                ".txt");
+            if (path is not null)
             {
                 try
                 {
                     ReportExporter.ExportText(
-                        _engine.Target, _engine.Findings, _engine.RiskScore, dlg.FileName);
+                        _engine.Target, _engine.Findings, _engine.RiskScore, path);
                     ToastService.Show("Text report exported.", ToastKind.Success);
                 }
                 catch (Exception ex)
@@ -239,17 +235,16 @@ namespace Vector
             if (!_engine.Findings.Any())
             { ToastService.Show("No findings to export.", ToastKind.Warn); return; }
 
-            var dlg = new SaveFileDialog
-            {
-                Filter   = "CSV IOC Report|*.csv",
-                FileName = $"vector_{_engine.Target}_{DateTime.Now:yyyyMMdd}",
-            };
-            if (dlg.ShowDialog() == true)
+            var path = VectorSaveDialog.ShowSave(
+                "Export CSV IOC Report",
+                $"vector_{_engine.Target}_{DateTime.Now:yyyyMMdd}",
+                ".csv");
+            if (path is not null)
             {
                 try
                 {
                     ReportExporter.ExportCsv(
-                        _engine.Target, _engine.Findings, dlg.FileName);
+                        _engine.Target, _engine.Findings, path);
                     ToastService.Show("CSV report exported.", ToastKind.Success);
                 }
                 catch (Exception ex)
