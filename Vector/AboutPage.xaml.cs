@@ -5,9 +5,8 @@ namespace Vector
         public AboutPage()
         {
             InitializeComponent();
-            VerText.Text      = $"v{Brand.Version}  ·  {Brand.BuildId}";
-            CodenameText.Text = $"CODENAME: {Brand.Codename}  ·  {Brand.Style}";
-            CopyText.Text     = Brand.Copyright;
+            VerText.Text  = $"v{Brand.Version}  ·  {Brand.BuildId}";
+            CopyText.Text = Brand.Copyright;
         }
 
         private void OnDiscord(object sender, RoutedEventArgs e) => Brand.OpenDiscord();

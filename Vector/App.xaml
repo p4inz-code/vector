@@ -98,7 +98,7 @@
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Border x:Name="Bd" Background="{TemplateBinding Background}"
-                    CornerRadius="7" Padding="{TemplateBinding Padding}">
+                    CornerRadius="4" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
@@ -134,7 +134,7 @@
             <Border x:Name="Bd" Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="7" Padding="{TemplateBinding Padding}">
+                    CornerRadius="4" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
@@ -220,28 +220,28 @@
     </Style>
 
     <!-- ═══════════════════════════════════════════════════════════════
-         CARDS (signature sharp top-right corner: 8,2,8,8)
+         CARDS (crisp 4,0,4,4 workbench panels)
     ════════════════════════════════════════════════════════════════ -->
     <Style x:Key="Card" TargetType="Border">
       <Setter Property="Background"      Value="{DynamicResource BgCard}"/>
       <Setter Property="BorderBrush"     Value="{DynamicResource Border}"/>
       <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="CornerRadius"    Value="8,2,8,8"/>
-      <Setter Property="Padding"         Value="20"/>
+      <Setter Property="CornerRadius"    Value="4,0,4,4"/>
+      <Setter Property="Padding"         Value="16"/>
     </Style>
     <Style x:Key="CardCompact" TargetType="Border">
       <Setter Property="Background"      Value="{DynamicResource BgCard}"/>
       <Setter Property="BorderBrush"     Value="{DynamicResource Border}"/>
       <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="CornerRadius"    Value="8,2,8,8"/>
-      <Setter Property="Padding"         Value="16,12"/>
+      <Setter Property="CornerRadius"    Value="4,0,4,4"/>
+      <Setter Property="Padding"         Value="14,10"/>
     </Style>
     <Style x:Key="CardAccent" TargetType="Border">
       <Setter Property="Background"      Value="{DynamicResource AccentSubtle}"/>
       <Setter Property="BorderBrush"     Value="{DynamicResource AccentBorder}"/>
       <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="CornerRadius"    Value="8,2,8,8"/>
-      <Setter Property="Padding"         Value="20"/>
+      <Setter Property="CornerRadius"    Value="4,0,4,4"/>
+      <Setter Property="Padding"         Value="16"/>
     </Style>
 
     <!-- ═══════════════════════════════════════════════════════════════

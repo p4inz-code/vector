@@ -12,28 +12,31 @@
   </WindowChrome.WindowChrome>
 
   <Window.Resources>
-    <!-- Nav button -->
+    <!-- Nav button (flush workbench rail item with 2px left indicator) -->
     <Style x:Key="NavBtn" TargetType="Button">
       <Setter Property="Background"           Value="Transparent"/>
-      <Setter Property="Foreground"           Value="{StaticResource TextSecondary}"/>
-      <Setter Property="BorderThickness"      Value="0"/>
+      <Setter Property="Foreground"           Value="{DynamicResource TextSecondary}"/>
+      <Setter Property="BorderBrush"          Value="Transparent"/>
+      <Setter Property="BorderThickness"      Value="2,0,0,0"/>
       <Setter Property="HorizontalContentAlignment" Value="Left"/>
-      <Setter Property="Padding"              Value="12,9"/>
-      <Setter Property="FontSize"             Value="13"/>
+      <Setter Property="Padding"              Value="14,8"/>
+      <Setter Property="FontSize"             Value="12.5"/>
       <Setter Property="Cursor"               Value="Hand"/>
       <Setter Property="Margin"               Value="0,1"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Border x:Name="Bd" Background="{TemplateBinding Background}"
-                    CornerRadius="7" Padding="{TemplateBinding Padding}">
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="0,3,3,0" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                 VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgHover}"/>
-                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgHover}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -43,9 +46,10 @@
 
     <!-- Nav button active -->
     <Style x:Key="NavBtnActive" TargetType="Button" BasedOn="{StaticResource NavBtn}">
-      <Setter Property="Background" Value="{StaticResource AccentSubtle}"/>
-      <Setter Property="Foreground" Value="{StaticResource TextAccent}"/>
-      <Setter Property="BorderBrush" Value="{StaticResource AccentBorder}"/>
+      <Setter Property="Background"  Value="{DynamicResource AccentSubtle}"/>
+      <Setter Property="Foreground"  Value="{DynamicResource TextPrimary}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+      <Setter Property="FontWeight"  Value="SemiBold"/>
     </Style>
 
     <!-- Window controls -->
@@ -86,7 +90,7 @@
   <Border BorderBrush="{StaticResource Border}" BorderThickness="1">
     <Grid>
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="220"/>
+        <ColumnDefinition Width="196"/>
         <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
 
@@ -145,51 +149,33 @@
                        Margin="12,0,0,8"/>
             <Button x:Name="NavDashboard"  Style="{StaticResource NavBtn}"
                     Tag="dashboard" Click="NavClick">
-              <StackPanel Orientation="Horizontal">
-                <TextBlock Text="⬡" Width="18" Foreground="{StaticResource TextMuted}"/>
-                <TextBlock Text="Dashboard"/>
-              </StackPanel>
+              <TextBlock Text="Dashboard"/>
             </Button>
             <Button x:Name="NavScan"  Style="{StaticResource NavBtn}"
                     Tag="scan" Click="NavClick">
-              <StackPanel Orientation="Horizontal">
-                <TextBlock Text="◈" Width="18" Foreground="{StaticResource TextMuted}"/>
-                <TextBlock Text="New Scan"/>
-              </StackPanel>
+              <TextBlock Text="New Scan"/>
             </Button>
             <Button x:Name="NavWorkspaces" Style="{StaticResource NavBtn}"
                     Tag="workspaces" Click="NavClick">
-              <StackPanel Orientation="Horizontal">
-                <TextBlock Text="▣" Width="18" Foreground="{StaticResource TextMuted}"/>
-                <TextBlock Text="Workspaces"/>
-              </StackPanel>
+              <TextBlock Text="Workspaces"/>
             </Button>
             <Button x:Name="NavHistory" Style="{StaticResource NavBtn}"
                     Tag="history" Click="NavClick">
-              <StackPanel Orientation="Horizontal">
-                <TextBlock Text="≡" Width="18" Foreground="{StaticResource TextMuted}"/>
-                <TextBlock Text="Scan History"/>
-              </StackPanel>
+              <TextBlock Text="Scan History"/>
             </Button>
 
             <Separator Margin="10,14,10,14"/>
 
             <TextBlock Text="SYSTEM" FontSize="9" FontWeight="SemiBold"
-                       Foreground="{StaticResource TextMuted}"
+                       Foreground="{DynamicResource TextMuted}"
                        Margin="12,0,0,8"/>
             <Button x:Name="NavSettings" Style="{StaticResource NavBtn}"
                     Tag="settings" Click="NavClick">
-              <StackPanel Orientation="Horizontal">
-                <TextBlock Text="⚙" Width="18" Foreground="{StaticResource TextMuted}"/>
-                <TextBlock Text="Settings"/>
-              </StackPanel>
+              <TextBlock Text="Settings"/>
             </Button>
             <Button x:Name="NavAbout" Style="{StaticResource NavBtn}"
                     Tag="about" Click="NavClick">
-              <StackPanel Orientation="Horizontal">
-                <TextBlock Text="◉" Width="18" Foreground="{StaticResource TextMuted}"/>
-                <TextBlock Text="About"/>
-              </StackPanel>
+              <TextBlock Text="About"/>
             </Button>
           </StackPanel>
 
