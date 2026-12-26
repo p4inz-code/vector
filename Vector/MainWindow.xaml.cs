@@ -20,11 +20,11 @@ namespace Vector
 
         public void RefreshTierUI()
         {
-            TierBadge.Background      = new SolidColorBrush(Color.FromRgb(0x1E, 0x18, 0x30));
-            TierBadge.BorderBrush     = new SolidColorBrush(Color.FromRgb(0x3D, 0x2E, 0x80));
+            TierBadge.Background      = (SolidColorBrush)Application.Current.Resources["AccentSubtle"];
+            TierBadge.BorderBrush     = (SolidColorBrush)Application.Current.Resources["AccentBorder"];
             TierBadge.BorderThickness = new Thickness(1);
             TierText.Text             = "GPLv3";
-            TierText.Foreground       = new SolidColorBrush(Color.FromRgb(0xA7, 0x8B, 0xFA));
+            TierText.Foreground       = (SolidColorBrush)Application.Current.Resources["TextAccent"];
 
             ModuleCountText.Text = "29 modules active";
             ModuleFreeNote.Text  = "Open-source OSINT suite";
@@ -47,6 +47,26 @@ namespace Vector
 
             PageFrame.Navigate(p);
             SetActiveNav(page);
+
+            if (!AppSettings.ReduceMotion)
+            {
+                var ease = new System.Windows.Media.Animation.CubicEase
+                {
+                    EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut
+                };
+                PageFrame.Opacity = 0.0;
+                var tt = new System.Windows.Media.TranslateTransform(0, 6);
+                PageFrame.RenderTransform = tt;
+                PageFrame.BeginAnimation(OpacityProperty,
+                    new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160)) { EasingFunction = ease });
+                tt.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
+                    new System.Windows.Media.Animation.DoubleAnimation(6, 0, TimeSpan.FromMilliseconds(160)) { EasingFunction = ease });
+            }
+            else
+            {
+                PageFrame.Opacity = 1.0;
+                PageFrame.RenderTransform = null;
+            }
 
             PageTitle.Text = page switch
             {

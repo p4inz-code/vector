@@ -4,40 +4,46 @@
       Background="{StaticResource BgDeep}">
   <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="500">
 
-    <!-- Logo mark -->
-    <Border Width="72" Height="72" CornerRadius="18"
-            Background="#1E1830" BorderBrush="#3D2E80"
+    <!-- Logo mark (V-Reticle) -->
+    <Border Width="72" Height="72" CornerRadius="14,3,14,14"
+            Background="{DynamicResource AccentSubtle}"
+            BorderBrush="{DynamicResource AccentBorder}"
             BorderThickness="1" HorizontalAlignment="Center"
             Margin="0,0,0,24">
-      <TextBlock Text="⬡" FontSize="36" Foreground="#A78BFA"
-                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      <Path Data="{StaticResource VectorLogoGeo}"
+            Stroke="{DynamicResource TextAccent}"
+            StrokeThickness="2.4"
+            StrokeStartLineCap="Square" StrokeEndLineCap="Square"
+            StrokeLineJoin="Miter"
+            Width="34" Height="34" Stretch="Uniform"
+            HorizontalAlignment="Center" VerticalAlignment="Center"/>
     </Border>
 
     <!-- Name block -->
     <TextBlock Text="VECTOR" FontSize="34" FontWeight="Bold"
-               Foreground="#F1F0F7" HorizontalAlignment="Center"
+               Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center"
                FontFamily="Cascadia Mono, Consolas, Courier New"/>
     <TextBlock Text="OSINT WORKBENCH" FontSize="12" FontWeight="Medium"
-               Foreground="#A78BFA" HorizontalAlignment="Center"
+               Foreground="{DynamicResource TextAccent}" HorizontalAlignment="Center"
                FontFamily="Cascadia Mono, Consolas, Courier New"
                Margin="0,4,0,0"/>
     <TextBlock Text="P4INZ INTERACTIVE LABS" FontSize="10" FontWeight="SemiBold"
-               Foreground="#4E4D5E" HorizontalAlignment="Center"
+               Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center"
                Margin="0,6,0,0"/>
 
-    <TextBlock x:Name="VerText" FontSize="12" Foreground="#4E4D5E"
+    <TextBlock x:Name="VerText" FontSize="12" Foreground="{DynamicResource TextMuted}"
                HorizontalAlignment="Center" Margin="0,4,0,0"/>
 
     <!-- Divider -->
-    <Border Height="1" Background="#22222E" Margin="0,28,0,28"/>
+    <Border Height="1" Background="{DynamicResource Border}" Margin="0,28,0,28"/>
 
     <!-- Tagline -->
     <TextBlock Text="Precise. Controlled. Professional."
                FontSize="15" FontWeight="Medium"
-               Foreground="#F1F0F7" HorizontalAlignment="Center"
+               Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center"
                Margin="0,0,0,14"/>
     <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="22"
-               Foreground="#8B8A9B" HorizontalAlignment="Center"
+               Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center"
                TextAlignment="Center">
       Professional OSINT and attack-surface intelligence for
       security analysts, investigators, and researchers.
@@ -96,7 +102,7 @@
     </StackPanel>
 
     <!-- Copyright -->
-    <TextBlock x:Name="CopyText" FontSize="11" Foreground="#2E2D3A"
+    <TextBlock x:Name="CopyText" FontSize="11" Foreground="{DynamicResource TextMuted}"
                HorizontalAlignment="Center" Margin="0,24,0,0"/>
   </StackPanel>
 </Page>

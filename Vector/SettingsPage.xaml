@@ -28,13 +28,17 @@
         </StackPanel>
       </Border>
 
-      <!-- Scan behaviour -->
+      <!-- Scan & Interface -->
       <Border Style="{StaticResource Card}" Margin="0,0,0,16">
         <StackPanel>
           <TextBlock Text="Scan &amp; Interface" Style="{StaticResource H2}" Margin="0,0,0,16"/>
           <CheckBox x:Name="ChkAutoSave" Margin="0,0,0,12"
                     Checked="OnAutoSaveChanged" Unchecked="OnAutoSaveChanged">
             Auto-save workspace after each scan
+          </CheckBox>
+          <CheckBox x:Name="ChkDarkMode" Margin="0,0,0,12"
+                    Checked="OnDarkModeChanged" Unchecked="OnDarkModeChanged">
+            Dark theme (Graphite &amp; Cobalt)
           </CheckBox>
           <CheckBox x:Name="ChkReduceMotion"
                     Checked="OnReduceMotionChanged" Unchecked="OnReduceMotionChanged">

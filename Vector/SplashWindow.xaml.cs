@@ -13,19 +13,18 @@ namespace Vector
         {
             await Task.Run(() =>
             {
-                Step("Loading settings…");
-                Thread.Sleep(140);
+                Step("Loading settings…", 25);
+                Thread.Sleep(110);
 
-                Step("Checking engine…");
+                Step("Checking engine…", 60);
                 ValidateEngine();
-                Thread.Sleep(160);
+                Thread.Sleep(120);
 
-                Step("Verifying license…");
-                // LicenseEngine already called in App.OnStartup — just a display step
-                Thread.Sleep(180);
+                Step("Preparing workspace…", 88);
+                Thread.Sleep(110);
 
-                Step("Ready.");
-                Thread.Sleep(80);
+                Step("Ready.", 100);
+                Thread.Sleep(60);
             });
 
             var main = new MainWindow();
@@ -34,7 +33,27 @@ namespace Vector
             Close();
         }
 
-        private void Step(string text) => Dispatcher.BeginInvoke(() => StatusText.Text = text);
+        private void Step(string text, double progress)
+        {
+            Dispatcher.BeginInvoke(() =>
+            {
+                StatusText.Text = text;
+                if (AppSettings.ReduceMotion)
+                {
+                    ProgressBar.Value = progress;
+                    return;
+                }
+                var anim = new System.Windows.Media.Animation.DoubleAnimation(
+                    progress, TimeSpan.FromMilliseconds(160))
+                {
+                    EasingFunction = new System.Windows.Media.Animation.CubicEase
+                    {
+                        EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut
+                    }
+                };
+                ProgressBar.BeginAnimation(System.Windows.Controls.Primitives.RangeBase.ValueProperty, anim);
+            });
+        }
 
         private void ValidateEngine()
         {

@@ -2,26 +2,42 @@
 
 Version: 1.0.0
 
-## Palette
+## Palette (Graphite & Cobalt)
 
-- Background deep: `#111116`
-- Surface card: `#17171E`
-- Elevated surface: `#1E1E28`
-- Hairline border: `#22222E`
-- Primary accent: `#7C5CFC` and `#A78BFA`
-- Text primary: `#F1F0F7`
-- Text secondary: `#8B8A9B`
-- Text muted: `#4E4D5E`
+Dark theme (default):
+- Background deep: `#0F1115`
+- Surface: `#15181F`
+- Card: `#1B1F28`
+- Elevated: `#232834`
+- Border: `#262C38`
+- Accent: `#3B82F6` and `#60A5FA`
+- Text primary: `#F1F5F9`
+- Text secondary: `#A0A8B8`
+- Text muted: `#7E8698`
 
-## Layout and Chrome
+Light theme:
+- Background deep: `#F1F5F9`
+- Surface / Card: `#FFFFFF`
+- Elevated: `#F8FAFC`
+- Border: `#CBD5E1`
+- Accent: `#2563EB`
+- Text primary: `#0F172A`
+- Text secondary: `#475569`
+- Text muted: `#64748B`
 
-- Custom frameless window (`WindowStyle="None"`) with 1px hairline outer border.
-- Fixed 220px left navigation sidebar, fluid content frame on the right.
-- Typography: system UI sans for labels and body, `Cascadia Mono` / `Consolas` for targets, hashes, and timestamps.
-- No gradients, no glow, no bounce animations, and no decorative emojis.
+## Visual Signature
+
+- Custom V-Reticle geometric mark (`VectorLogoGeo` in `App.xaml`), no generic hexagon or stock icon packs.
+- One sharp top-right corner on cards (`CornerRadius="8,2,8,8"`).
+- Crisp 1px hairline borders, no gradients, no glow, no decorative emojis.
+
+## Motion
+
+- 160ms `CubicEase` (`EaseOut`) settle on splash progress and page navigation.
+- No bounce or overshoot.
+- All motion is disabled when `AppSettings.ReduceMotion` or Windows `ClientAreaAnimation` is off.
 
 ## Custom Controls and Exceptions (P4INZ_RULES #1)
 
 - Modal alerts and confirmations use `VectorDialog` (`Vector/VectorDialog.cs`) instead of OS `MessageBox`.
 - Temporary exception: `SaveFileDialog` in `ScanPage.xaml.cs` remains until a custom file picker is implemented.
-- Reduce motion is controlled by `AppSettings.ReduceMotion` and respects the Windows `ClientAreaAnimation` setting.

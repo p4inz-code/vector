@@ -11,6 +11,78 @@
     <WindowChrome CaptionHeight="0" ResizeBorderThickness="5" CornerRadius="0"/>
   </WindowChrome.WindowChrome>
 
+  <Window.Resources>
+    <!-- Nav button -->
+    <Style x:Key="NavBtn" TargetType="Button">
+      <Setter Property="Background"           Value="Transparent"/>
+      <Setter Property="Foreground"           Value="{StaticResource TextSecondary}"/>
+      <Setter Property="BorderThickness"      Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Padding"              Value="12,9"/>
+      <Setter Property="FontSize"             Value="13"/>
+      <Setter Property="Cursor"               Value="Hand"/>
+      <Setter Property="Margin"               Value="0,1"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                    CornerRadius="7" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgHover}"/>
+                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Nav button active -->
+    <Style x:Key="NavBtnActive" TargetType="Button" BasedOn="{StaticResource NavBtn}">
+      <Setter Property="Background" Value="{StaticResource AccentSubtle}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextAccent}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBorder}"/>
+    </Style>
+
+    <!-- Window controls -->
+    <Style x:Key="WinBtn" TargetType="Button">
+      <Setter Property="Width"           Value="34"/>
+      <Setter Property="Height"          Value="30"/>
+      <Setter Property="Background"      Value="Transparent"/>
+      <Setter Property="Foreground"      Value="{StaticResource TextMuted}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontSize"        Value="11"/>
+      <Setter Property="Cursor"          Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Background="{TemplateBinding Background}" CornerRadius="5">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource BgHover}"/>
+                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="WinBtnClose" TargetType="Button" BasedOn="{StaticResource WinBtn}">
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Background" Value="{StaticResource Danger}"/>
+          <Setter Property="Foreground" Value="White"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+  </Window.Resources>
+
   <Border BorderBrush="{StaticResource Border}" BorderThickness="1">
     <Grid>
       <Grid.ColumnDefinitions>
@@ -36,18 +108,24 @@
           <StackPanel Grid.Row="0" Margin="20,26,20,8"
                       MouseLeftButtonDown="OnTitleBarDrag" Cursor="SizeAll">
             <StackPanel Orientation="Horizontal">
-              <Border Width="32" Height="32" CornerRadius="8"
-                      Background="#1E1830" BorderBrush="#3D2E80"
+              <Border Width="32" Height="32" CornerRadius="7,2,7,7"
+                      Background="{DynamicResource AccentSubtle}"
+                      BorderBrush="{DynamicResource AccentBorder}"
                       BorderThickness="1" Margin="0,0,10,0">
-                <TextBlock Text="⬡" FontSize="16" Foreground="#A78BFA"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Path Data="{StaticResource VectorLogoGeo}"
+                      Stroke="{DynamicResource TextAccent}"
+                      StrokeThickness="2"
+                      StrokeStartLineCap="Square" StrokeEndLineCap="Square"
+                      StrokeLineJoin="Miter"
+                      Width="18" Height="18" Stretch="Uniform"
+                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
               </Border>
               <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="VECTOR" FontSize="14" FontWeight="Bold"
-                           Foreground="{StaticResource TextPrimary}"
+                           Foreground="{DynamicResource TextPrimary}"
                            FontFamily="Cascadia Mono, Consolas, Courier New"/>
-                <TextBlock Text="OSINT SUITE" FontSize="8" FontWeight="SemiBold"
-                           Foreground="{StaticResource TextAccent}" Margin="0,1,0,0"/>
+                <TextBlock Text="OSINT WORKBENCH" FontSize="8" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextAccent}" Margin="0,1,0,0"/>
               </StackPanel>
             </StackPanel>
           </StackPanel>
@@ -191,76 +269,4 @@
       </Grid>
     </Grid>
   </Border>
-
-  <Window.Resources>
-    <!-- Nav button -->
-    <Style x:Key="NavBtn" TargetType="Button">
-      <Setter Property="Background"           Value="Transparent"/>
-      <Setter Property="Foreground"           Value="{StaticResource TextSecondary}"/>
-      <Setter Property="BorderThickness"      Value="0"/>
-      <Setter Property="HorizontalContentAlignment" Value="Left"/>
-      <Setter Property="Padding"              Value="12,9"/>
-      <Setter Property="FontSize"             Value="13"/>
-      <Setter Property="Cursor"               Value="Hand"/>
-      <Setter Property="Margin"               Value="0,1"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Border x:Name="Bd" Background="{TemplateBinding Background}"
-                    CornerRadius="7" Padding="{TemplateBinding Padding}">
-              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                VerticalAlignment="Center"/>
-            </Border>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgHover}"/>
-                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
-              </Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-    <!-- Nav button active -->
-    <Style x:Key="NavBtnActive" TargetType="Button" BasedOn="{StaticResource NavBtn}">
-      <Setter Property="Background" Value="{StaticResource AccentSubtle}"/>
-      <Setter Property="Foreground" Value="{StaticResource TextAccent}"/>
-      <Setter Property="BorderBrush" Value="{StaticResource AccentBorder}"/>
-    </Style>
-
-    <!-- Window controls -->
-    <Style x:Key="WinBtn" TargetType="Button">
-      <Setter Property="Width"           Value="34"/>
-      <Setter Property="Height"          Value="30"/>
-      <Setter Property="Background"      Value="Transparent"/>
-      <Setter Property="Foreground"      Value="{StaticResource TextMuted}"/>
-      <Setter Property="BorderThickness" Value="0"/>
-      <Setter Property="FontSize"        Value="11"/>
-      <Setter Property="Cursor"          Value="Hand"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Border Background="{TemplateBinding Background}" CornerRadius="5">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource BgHover}"/>
-                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
-              </Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-    <Style x:Key="WinBtnClose" TargetType="Button" BasedOn="{StaticResource WinBtn}">
-      <Style.Triggers>
-        <Trigger Property="IsMouseOver" Value="True">
-          <Setter Property="Background" Value="{StaticResource Danger}"/>
-          <Setter Property="Foreground" Value="White"/>
-        </Trigger>
-      </Style.Triggers>
-    </Style>
-  </Window.Resources>
 </Window>

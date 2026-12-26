@@ -28,8 +28,9 @@ namespace Vector
             else
                 IntegrityGuard.RecordHash();
 
-            // License init — always before any UI touches AppSettings
+            // License & theme init — always before any UI touches AppSettings
             AppSettings.Load();
+            ThemeService.Apply(AppSettings.DarkMode);
             LicenseEngine.Init();
 
             // Deferred background re-validation (randomized timing)

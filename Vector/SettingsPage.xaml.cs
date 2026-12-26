@@ -10,6 +10,7 @@ namespace Vector
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
             ChkAutoSave.IsChecked     = AppSettings.AutoSaveWorkspace;
+            ChkDarkMode.IsChecked     = AppSettings.DarkMode;
             ChkReduceMotion.IsChecked = AppSettings.ReduceMotion;
             DataDirText.Text          = AppSettings.DataDir;
             VersionInfo.Text          = $"{Brand.FullName} v{Brand.Version}  ·  {Brand.BuildId}  ·  {Brand.Copyright}";
@@ -17,6 +18,13 @@ namespace Vector
 
         private void OnAutoSaveChanged(object sender, RoutedEventArgs e)
             => AppSettings.AutoSaveWorkspace = ChkAutoSave.IsChecked == true;
+
+        private void OnDarkModeChanged(object sender, RoutedEventArgs e)
+        {
+            AppSettings.DarkMode = ChkDarkMode.IsChecked == true;
+            ThemeService.Apply(AppSettings.DarkMode);
+            if (Window.GetWindow(this) is MainWindow mw) mw.RefreshTierUI();
+        }
 
         private void OnReduceMotionChanged(object sender, RoutedEventArgs e)
             => AppSettings.ReduceMotion = ChkReduceMotion.IsChecked == true;

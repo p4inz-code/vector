@@ -5,41 +5,44 @@
   <Application.Resources>
 
     <!-- ═══════════════════════════════════════════════════════════════
-         DESIGN TOKENS — Vector v2.0.0 / Obsidian Labs
+         DESIGN TOKENS — Vector OSINT / Graphite & Cobalt (Dark default)
     ════════════════════════════════════════════════════════════════ -->
 
+    <!-- Custom V-Reticle geometric mark (shared across Splash, Sidebar, About) -->
+    <Geometry x:Key="VectorLogoGeo">M 4,4 L 12,20 L 20,4 M 12,20 L 12,23 M 2,12 L 5,12 M 19,12 L 22,12</Geometry>
+
     <!-- Backgrounds -->
-    <SolidColorBrush x:Key="BgDeep"        Color="#09090C"/>
-    <SolidColorBrush x:Key="BgSurface"     Color="#111116"/>
-    <SolidColorBrush x:Key="BgCard"        Color="#17171E"/>
-    <SolidColorBrush x:Key="BgElevated"    Color="#1E1E28"/>
-    <SolidColorBrush x:Key="BgHover"       Color="#25252F"/>
+    <SolidColorBrush x:Key="BgDeep"        Color="#0F1115"/>
+    <SolidColorBrush x:Key="BgSurface"     Color="#15181F"/>
+    <SolidColorBrush x:Key="BgCard"        Color="#1B1F28"/>
+    <SolidColorBrush x:Key="BgElevated"    Color="#232834"/>
+    <SolidColorBrush x:Key="BgHover"       Color="#2C3240"/>
 
     <!-- Brand -->
-    <SolidColorBrush x:Key="Accent"        Color="#7C5CFC"/>
-    <SolidColorBrush x:Key="AccentHover"   Color="#8E72FF"/>
-    <SolidColorBrush x:Key="AccentSubtle"  Color="#1E1830"/>
-    <SolidColorBrush x:Key="AccentBorder"  Color="#3D2E80"/>
+    <SolidColorBrush x:Key="Accent"        Color="#3B82F6"/>
+    <SolidColorBrush x:Key="AccentHover"   Color="#60A5FA"/>
+    <SolidColorBrush x:Key="AccentSubtle"  Color="#172238"/>
+    <SolidColorBrush x:Key="AccentBorder"  Color="#2A4470"/>
 
     <!-- Semantic -->
     <SolidColorBrush x:Key="Teal"          Color="#10B981"/>
-    <SolidColorBrush x:Key="TealSubtle"    Color="#0E2420"/>
+    <SolidColorBrush x:Key="TealSubtle"    Color="#0E2620"/>
     <SolidColorBrush x:Key="Danger"        Color="#EF4444"/>
-    <SolidColorBrush x:Key="DangerSubtle"  Color="#2A1010"/>
+    <SolidColorBrush x:Key="DangerSubtle"  Color="#2D1518"/>
     <SolidColorBrush x:Key="Warn"          Color="#F59E0B"/>
-    <SolidColorBrush x:Key="WarnSubtle"    Color="#2A1E06"/>
-    <SolidColorBrush x:Key="Info"          Color="#3B82F6"/>
-    <SolidColorBrush x:Key="InfoSubtle"    Color="#0E1A2E"/>
+    <SolidColorBrush x:Key="WarnSubtle"    Color="#2C210C"/>
+    <SolidColorBrush x:Key="Info"          Color="#38BDF8"/>
+    <SolidColorBrush x:Key="InfoSubtle"    Color="#102436"/>
 
-    <!-- Text -->
-    <SolidColorBrush x:Key="TextPrimary"   Color="#F1F0F7"/>
-    <SolidColorBrush x:Key="TextSecondary" Color="#8B8A9B"/>
-    <SolidColorBrush x:Key="TextMuted"     Color="#4E4D5E"/>
-    <SolidColorBrush x:Key="TextAccent"    Color="#A78BFA"/>
+    <!-- Text (WCAG AA compliant) -->
+    <SolidColorBrush x:Key="TextPrimary"   Color="#F1F5F9"/>
+    <SolidColorBrush x:Key="TextSecondary" Color="#A0A8B8"/>
+    <SolidColorBrush x:Key="TextMuted"     Color="#7E8698"/>
+    <SolidColorBrush x:Key="TextAccent"    Color="#60A5FA"/>
 
     <!-- Borders -->
-    <SolidColorBrush x:Key="Border"        Color="#22222E"/>
-    <SolidColorBrush x:Key="BorderStrong"  Color="#33334A"/>
+    <SolidColorBrush x:Key="Border"        Color="#262C38"/>
+    <SolidColorBrush x:Key="BorderStrong"  Color="#364052"/>
 
     <!-- ═══════════════════════════════════════════════════════════════
          TYPOGRAPHY
@@ -217,27 +220,27 @@
     </Style>
 
     <!-- ═══════════════════════════════════════════════════════════════
-         CARDS
+         CARDS (signature sharp top-right corner: 8,2,8,8)
     ════════════════════════════════════════════════════════════════ -->
     <Style x:Key="Card" TargetType="Border">
-      <Setter Property="Background"      Value="{StaticResource BgCard}"/>
-      <Setter Property="BorderBrush"     Value="{StaticResource Border}"/>
+      <Setter Property="Background"      Value="{DynamicResource BgCard}"/>
+      <Setter Property="BorderBrush"     Value="{DynamicResource Border}"/>
       <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="CornerRadius"    Value="10"/>
+      <Setter Property="CornerRadius"    Value="8,2,8,8"/>
       <Setter Property="Padding"         Value="20"/>
     </Style>
     <Style x:Key="CardCompact" TargetType="Border">
-      <Setter Property="Background"      Value="{StaticResource BgCard}"/>
-      <Setter Property="BorderBrush"     Value="{StaticResource Border}"/>
+      <Setter Property="Background"      Value="{DynamicResource BgCard}"/>
+      <Setter Property="BorderBrush"     Value="{DynamicResource Border}"/>
       <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="CornerRadius"    Value="10"/>
+      <Setter Property="CornerRadius"    Value="8,2,8,8"/>
       <Setter Property="Padding"         Value="16,12"/>
     </Style>
     <Style x:Key="CardAccent" TargetType="Border">
-      <Setter Property="Background"      Value="{StaticResource AccentSubtle}"/>
-      <Setter Property="BorderBrush"     Value="{StaticResource AccentBorder}"/>
+      <Setter Property="Background"      Value="{DynamicResource AccentSubtle}"/>
+      <Setter Property="BorderBrush"     Value="{DynamicResource AccentBorder}"/>
       <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="CornerRadius"    Value="10"/>
+      <Setter Property="CornerRadius"    Value="8,2,8,8"/>
       <Setter Property="Padding"         Value="20"/>
     </Style>
 

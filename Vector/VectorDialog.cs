@@ -28,15 +28,17 @@ namespace Vector
             {
                 DialogTone.Danger => Color.FromRgb(0xEF, 0x44, 0x44),
                 DialogTone.Warn   => Color.FromRgb(0xF5, 0x9E, 0x0B),
-                _                 => Color.FromRgb(0x7C, 0x5C, 0xFC),
+                _                 => Color.FromRgb(0x3B, 0x82, 0xF6),
             };
 
             var root = new Border
             {
-                Background      = new SolidColorBrush(Color.FromRgb(0x11, 0x11, 0x16)),
-                BorderBrush     = new SolidColorBrush(Color.FromRgb(0x22, 0x22, 0x2E)),
+                Background      = (System.Windows.Media.Brush?)Application.Current?.TryFindResource("BgSurface")
+                                  ?? new SolidColorBrush(Color.FromRgb(0x15, 0x18, 0x1F)),
+                BorderBrush     = (System.Windows.Media.Brush?)Application.Current?.TryFindResource("Border")
+                                  ?? new SolidColorBrush(Color.FromRgb(0x26, 0x2C, 0x38)),
                 BorderThickness = new Thickness(1),
-                CornerRadius    = new CornerRadius(10),
+                CornerRadius    = new CornerRadius(8, 2, 8, 8),
                 Padding         = new Thickness(24, 20, 24, 20),
             };
 
