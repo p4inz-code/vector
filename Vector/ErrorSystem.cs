@@ -20,11 +20,10 @@ namespace Vector
             {
                 Application.Current?.Dispatcher.Invoke(() =>
                 {
-                    MessageBox.Show(
+                    VectorDialog.ShowOk(
                         $"Vector encountered a critical error and needs to close.\n\n{ex.Message}\n\nCheck logs at:\n{AppSettings.LogsDir}",
                         "Vector — Fatal Error",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
+                        DialogTone.Danger);
                     Application.Current.Shutdown(1);
                 });
             }

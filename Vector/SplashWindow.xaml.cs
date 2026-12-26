@@ -39,12 +39,12 @@ namespace Vector
         private void ValidateEngine()
         {
             if (!File.Exists(AppSettings.EnginePath))
-                Dispatcher.Invoke(() => MessageBox.Show(
+                Dispatcher.Invoke(() => VectorDialog.ShowOk(
                     $"Python engine not found.\n\nExpected:\n{AppSettings.EnginePath}\n\n" +
                     "Place the engine\\ folder alongside Vector.exe and run:\n" +
                     "pip install -r engine\\requirements.txt",
                     "Vector — Engine Missing",
-                    MessageBoxButton.OK, MessageBoxImage.Warning));
+                    DialogTone.Warn));
         }
     }
 }

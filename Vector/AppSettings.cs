@@ -20,6 +20,7 @@ namespace Vector
         public static bool  DarkMode          { get => _s.DarkMode;          set { _s.DarkMode = value;          Save(); } }
         public static bool  ShowAds           { get => _s.ShowAds;           set { _s.ShowAds = value;            Save(); } }
         public static bool  AutoSaveWorkspace { get => _s.AutoSaveWorkspace; set { _s.AutoSaveWorkspace = value;  Save(); } }
+        public static bool  ReduceMotion      { get => _s.ReduceMotion || !System.Windows.SystemParameters.ClientAreaAnimation; set { _s.ReduceMotion = value; Save(); } }
         public static int   ScanDepth         { get => _s.ScanDepth;         set { _s.ScanDepth = value;          Save(); } }
         public static bool  IsPro             { get => _s.IsPro;             set { _s.IsPro = value;              Save(); } }
         public static string LicenseKey       { get => _s.LicenseKey;        set { _s.LicenseKey = value;         Save(); } }
@@ -52,6 +53,7 @@ namespace Vector
             public bool   DarkMode          { get; set; } = true;
             public bool   ShowAds           { get; set; } = true;
             public bool   AutoSaveWorkspace { get; set; } = true;
+            public bool   ReduceMotion      { get; set; } = false;
             public int    ScanDepth         { get; set; } = 1; // 1=standard, 2=deep (pro)
             public bool   IsPro             { get; set; } = false;
             public string LicenseKey        { get; set; } = string.Empty;

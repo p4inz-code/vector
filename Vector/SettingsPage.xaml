@@ -31,10 +31,14 @@
       <!-- Scan behaviour -->
       <Border Style="{StaticResource Card}" Margin="0,0,0,16">
         <StackPanel>
-          <TextBlock Text="Scan Behaviour" Style="{StaticResource H2}" Margin="0,0,0,16"/>
-          <CheckBox x:Name="ChkAutoSave"
+          <TextBlock Text="Scan &amp; Interface" Style="{StaticResource H2}" Margin="0,0,0,16"/>
+          <CheckBox x:Name="ChkAutoSave" Margin="0,0,0,12"
                     Checked="OnAutoSaveChanged" Unchecked="OnAutoSaveChanged">
             Auto-save workspace after each scan
+          </CheckBox>
+          <CheckBox x:Name="ChkReduceMotion"
+                    Checked="OnReduceMotionChanged" Unchecked="OnReduceMotionChanged">
+            Reduce motion (disable UI animations)
           </CheckBox>
         </StackPanel>
       </Border>

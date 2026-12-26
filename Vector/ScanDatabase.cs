@@ -8,6 +8,7 @@ namespace Vector
 
         public static void Init()
         {
+            Directory.CreateDirectory(AppSettings.DataDir);
             using var db = new SqliteConnection(Conn);
             db.Open();
             db.Execute(@"

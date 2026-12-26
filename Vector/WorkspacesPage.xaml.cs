@@ -45,10 +45,9 @@ namespace Vector
         private void OnDelete(object sender, RoutedEventArgs e)
         {
             if (sender is not Button b || b.Tag is not string name) return;
-            var result = MessageBox.Show(
+            if (!VectorDialog.ShowConfirm(
                 $"Delete workspace \"{name}\"?\nThis cannot be undone.",
-                "Vector", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (result != MessageBoxResult.Yes) return;
+                "Delete Workspace", "Delete", DialogTone.Danger)) return;
             WorkspaceManager.Delete(name);
             Load();
             ToastService.Show("Workspace deleted.", ToastKind.Info);

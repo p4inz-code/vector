@@ -16,6 +16,7 @@
     <Copyright>© 2026 Atharva Patil (p4inz) — P4inz Interactive Labs. All rights reserved.</Copyright>
     <Description>Professional OSINT and attack-surface intelligence workbench by Atharva Patil (p4inz) — P4inz Interactive Labs.</Description>
     <NeutralLanguage>en-US</NeutralLanguage>
+    <ApplicationIcon>vector.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NoWarn>NU1701;CS4014</NoWarn>
     <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>

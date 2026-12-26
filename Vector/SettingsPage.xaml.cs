@@ -9,13 +9,17 @@ namespace Vector
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
-            ChkAutoSave.IsChecked = AppSettings.AutoSaveWorkspace;
-            DataDirText.Text      = AppSettings.DataDir;
-            VersionInfo.Text      = $"{Brand.FullName} v{Brand.Version}  ·  {Brand.BuildId}  ·  {Brand.Copyright}";
+            ChkAutoSave.IsChecked     = AppSettings.AutoSaveWorkspace;
+            ChkReduceMotion.IsChecked = AppSettings.ReduceMotion;
+            DataDirText.Text          = AppSettings.DataDir;
+            VersionInfo.Text          = $"{Brand.FullName} v{Brand.Version}  ·  {Brand.BuildId}  ·  {Brand.Copyright}";
         }
 
         private void OnAutoSaveChanged(object sender, RoutedEventArgs e)
             => AppSettings.AutoSaveWorkspace = ChkAutoSave.IsChecked == true;
+
+        private void OnReduceMotionChanged(object sender, RoutedEventArgs e)
+            => AppSettings.ReduceMotion = ChkReduceMotion.IsChecked == true;
 
         private void OnOpenDataDir(object sender, RoutedEventArgs e)
         {
@@ -25,9 +29,9 @@ namespace Vector
 
         private void OnClearHistory(object sender, RoutedEventArgs e)
         {
-            var r = MessageBox.Show("Clear all scan history?\nThis cannot be undone.",
-                        "Vector", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (r != MessageBoxResult.Yes) return;
+            if (!VectorDialog.ShowConfirm(
+                "Clear all scan history?\nThis cannot be undone.",
+                "Clear History", "Clear", DialogTone.Danger)) return;
             try
             {
                 File.Delete(AppSettings.DbPath);

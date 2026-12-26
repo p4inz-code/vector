@@ -26,8 +26,12 @@ jobs:
       - name: Install Python dependencies
         run: python -m pip install -r engine/requirements.txt
 
-      - name: Verify Python syntax
-        run: python -m compileall -q engine
+      - name: Verify Python syntax & tests
+        run: |
+          python -m compileall -q engine
+          python -m unittest discover -s engine/tests -v
 
-      - name: Build WPF app
-        run: dotnet build Vector/Vector.csproj --configuration Release
+      - name: Build & Test WPF app
+        run: |
+          dotnet build Vector/Vector.csproj --configuration Release
+          dotnet test Vector.Tests/Vector.Tests.csproj --configuration Release
