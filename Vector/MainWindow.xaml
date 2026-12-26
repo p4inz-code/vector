@@ -1,0 +1,266 @@
+<Window x:Class="Vector.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Vector OSINT"
+        Height="740" Width="1160" MinHeight="620" MinWidth="900"
+        Background="{StaticResource BgDeep}"
+        WindowStyle="None" AllowsTransparency="True"
+        WindowStartupLocation="CenterScreen">
+
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="0" ResizeBorderThickness="5" CornerRadius="0"/>
+  </WindowChrome.WindowChrome>
+
+  <Border BorderBrush="{StaticResource Border}" BorderThickness="1">
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="220"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <!-- ═══════════════════════════════════════════════════════════
+           SIDEBAR
+      ════════════════════════════════════════════════════════════ -->
+      <Border Grid.Column="0"
+              Background="{StaticResource BgSurface}"
+              BorderBrush="{StaticResource Border}"
+              BorderThickness="0,0,1,0">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+
+          <!-- Brand -->
+          <StackPanel Grid.Row="0" Margin="20,26,20,8"
+                      MouseLeftButtonDown="OnTitleBarDrag" Cursor="SizeAll">
+            <StackPanel Orientation="Horizontal">
+              <Border Width="32" Height="32" CornerRadius="8"
+                      Background="#1E1830" BorderBrush="#3D2E80"
+                      BorderThickness="1" Margin="0,0,10,0">
+                <TextBlock Text="⬡" FontSize="16" Foreground="#A78BFA"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="VECTOR" FontSize="14" FontWeight="Bold"
+                           Foreground="{StaticResource TextPrimary}"
+                           FontFamily="Cascadia Mono, Consolas, Courier New"/>
+                <TextBlock Text="OSINT SUITE" FontSize="8" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextAccent}" Margin="0,1,0,0"/>
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Tier badge -->
+          <Border Grid.Row="0" VerticalAlignment="Bottom" Margin="20,0,20,14"
+                  HorizontalAlignment="Left">
+            <Border x:Name="TierBadge" CornerRadius="4" Padding="8,3">
+              <TextBlock x:Name="TierText" FontSize="9" FontWeight="SemiBold"/>
+            </Border>
+          </Border>
+
+          <!-- Nav -->
+          <StackPanel Grid.Row="1" Margin="10,16,10,0">
+            <TextBlock Text="MENU" FontSize="9" FontWeight="SemiBold"
+                       Foreground="{StaticResource TextMuted}"
+                       Margin="12,0,0,8"/>
+            <Button x:Name="NavDashboard"  Style="{StaticResource NavBtn}"
+                    Tag="dashboard" Click="NavClick">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="⬡" Width="18" Foreground="{StaticResource TextMuted}"/>
+                <TextBlock Text="Dashboard"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="NavScan"  Style="{StaticResource NavBtn}"
+                    Tag="scan" Click="NavClick">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="◈" Width="18" Foreground="{StaticResource TextMuted}"/>
+                <TextBlock Text="New Scan"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="NavWorkspaces" Style="{StaticResource NavBtn}"
+                    Tag="workspaces" Click="NavClick">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="▣" Width="18" Foreground="{StaticResource TextMuted}"/>
+                <TextBlock Text="Workspaces"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="NavHistory" Style="{StaticResource NavBtn}"
+                    Tag="history" Click="NavClick">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="≡" Width="18" Foreground="{StaticResource TextMuted}"/>
+                <TextBlock Text="Scan History"/>
+              </StackPanel>
+            </Button>
+
+            <Separator Margin="10,14,10,14"/>
+
+            <TextBlock Text="SYSTEM" FontSize="9" FontWeight="SemiBold"
+                       Foreground="{StaticResource TextMuted}"
+                       Margin="12,0,0,8"/>
+            <Button x:Name="NavSettings" Style="{StaticResource NavBtn}"
+                    Tag="settings" Click="NavClick">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="⚙" Width="18" Foreground="{StaticResource TextMuted}"/>
+                <TextBlock Text="Settings"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="NavAbout" Style="{StaticResource NavBtn}"
+                    Tag="about" Click="NavClick">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="◉" Width="18" Foreground="{StaticResource TextMuted}"/>
+                <TextBlock Text="About"/>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+
+          <!-- Footer -->
+          <StackPanel Grid.Row="2" Margin="14,0,14,18">
+            <Border Background="{StaticResource BgElevated}" CornerRadius="8"
+                    Padding="12,10" Margin="0,0,0,10">
+              <StackPanel>
+                <TextBlock x:Name="ModuleCountText" FontSize="11"
+                           Foreground="{StaticResource TextSecondary}"/>
+                <TextBlock x:Name="ModuleFreeNote"  FontSize="10"
+                           Foreground="{StaticResource TextMuted}"
+                           Margin="0,3,0,0" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Border>
+            <Button Content="p4inz-code ↗" Style="{StaticResource BtnGhost}"
+                    FontSize="11" Padding="10,7" Click="OnDiscord"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- ═══════════════════════════════════════════════════════════
+           MAIN AREA
+      ════════════════════════════════════════════════════════════ -->
+      <Grid Grid.Column="1">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="42"/>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title bar -->
+        <Grid Grid.Row="0" Background="{StaticResource BgDeep}"
+              MouseLeftButtonDown="OnTitleBarDrag">
+          <!-- Page title injected by navigate -->
+          <TextBlock x:Name="PageTitle" FontSize="12" FontWeight="Medium"
+                     Foreground="{StaticResource TextMuted}"
+                     VerticalAlignment="Center" Margin="24,0,0,0"/>
+          <!-- Window controls -->
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                      VerticalAlignment="Center" Margin="0,0,8,0">
+            <Button Style="{StaticResource WinBtn}" Content="—" Click="OnMinimize"/>
+            <Button Style="{StaticResource WinBtn}" Content="□" Click="OnMaximize"/>
+            <Button Style="{StaticResource WinBtnClose}" Content="✕" Click="OnClose"/>
+          </StackPanel>
+        </Grid>
+
+        <!-- Page frame -->
+        <Frame x:Name="PageFrame" Grid.Row="1"
+               NavigationUIVisibility="Hidden"
+               Background="Transparent"/>
+
+        <!-- Ad/upgrade banner -->
+        <Border x:Name="AdBanner" Grid.Row="2"
+                Background="{StaticResource BgSurface}"
+                BorderBrush="{StaticResource Border}"
+                BorderThickness="0,1,0,0"
+                Padding="20,8" Visibility="Collapsed">
+          <Grid>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Border Background="{StaticResource AccentSubtle}" CornerRadius="4"
+                      Padding="6,2" Margin="0,0,10,0">
+                <TextBlock Text="FREE" FontSize="9" FontWeight="Bold"
+                           Foreground="{StaticResource TextAccent}"/>
+              </Border>
+              <TextBlock FontSize="12" Foreground="{StaticResource TextMuted}"
+                         VerticalAlignment="Center">
+                You're on the free tier — 8 of 29 modules active.
+              </TextBlock>
+            </StackPanel>
+            <Button Content="Upgrade to Pro  →" HorizontalAlignment="Right"
+                    Style="{StaticResource BtnPrimary}"
+                    Padding="14,6" FontSize="12"
+                    Click="OnUpgradeClick"/>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+  </Border>
+
+  <Window.Resources>
+    <!-- Nav button -->
+    <Style x:Key="NavBtn" TargetType="Button">
+      <Setter Property="Background"           Value="Transparent"/>
+      <Setter Property="Foreground"           Value="{StaticResource TextSecondary}"/>
+      <Setter Property="BorderThickness"      Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Padding"              Value="12,9"/>
+      <Setter Property="FontSize"             Value="13"/>
+      <Setter Property="Cursor"               Value="Hand"/>
+      <Setter Property="Margin"               Value="0,1"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                    CornerRadius="7" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgHover}"/>
+                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Nav button active -->
+    <Style x:Key="NavBtnActive" TargetType="Button" BasedOn="{StaticResource NavBtn}">
+      <Setter Property="Background" Value="{StaticResource AccentSubtle}"/>
+      <Setter Property="Foreground" Value="{StaticResource TextAccent}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBorder}"/>
+    </Style>
+
+    <!-- Window controls -->
+    <Style x:Key="WinBtn" TargetType="Button">
+      <Setter Property="Width"           Value="34"/>
+      <Setter Property="Height"          Value="30"/>
+      <Setter Property="Background"      Value="Transparent"/>
+      <Setter Property="Foreground"      Value="{StaticResource TextMuted}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontSize"        Value="11"/>
+      <Setter Property="Cursor"          Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Background="{TemplateBinding Background}" CornerRadius="5">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource BgHover}"/>
+                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="WinBtnClose" TargetType="Button" BasedOn="{StaticResource WinBtn}">
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Background" Value="{StaticResource Danger}"/>
+          <Setter Property="Foreground" Value="White"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+  </Window.Resources>
+</Window>

@@ -1,0 +1,105 @@
+═══════════════════════════════════════════════════════════
+  Vector Offensive Suite v1.0.0
+  OBSIDIAN-V  |  Obsidian Labs  |  by p4inz
+  discord.gg/obsidianlabs
+═══════════════════════════════════════════════════════════
+
+── WHAT'S IN V1.0.0 ──────────────────────────────────────
+  29 scan modules (8 free, 21 pro)
+  HWID-bound licensing system
+  7-day trial (one per machine)
+  AES-256-GCM encrypted license storage
+  Dual-store tamper detection (file + registry)
+  Executable integrity guard
+  Deferred background license re-validation
+  Premium dark obsidian UI
+  Severity filter + live count badges
+  JSON + text report export
+  Workspace auto-save
+  System tray support
+
+── PREREQUISITES ─────────────────────────────────────────
+  Windows 10 (1903+) or Windows 11 — x64 only
+  .NET 8 SDK    → https://dotnet.microsoft.com/download
+  Python 3.10+  → https://www.python.org/downloads/
+                  TICK: Add Python to PATH
+  nmap          → https://nmap.org/download.html
+                  TICK: Add Nmap to PATH
+
+── QUICK BUILD ───────────────────────────────────────────
+  Run DEV_BUILD_AND_RUN.bat as Administrator
+  It handles: pip install, dotnet build, engine copy
+
+── MANUAL BUILD ──────────────────────────────────────────
+  1. cd engine && pip install -r requirements.txt
+  2. cd Vector && dotnet build
+  3. Copy engine\ folder next to Vector.exe
+  4. Run Vector.exe as Administrator
+
+── RELEASE BUILD ─────────────────────────────────────────
+  cd Vector
+  dotnet publish -c Release -r win-x64 --self-contained true
+  Output: bin\Release\net8.0-windows10.0.17763.0\win-x64\publish\
+  Copy engine\ folder into publish\
+
+── MODULE TIERS ──────────────────────────────────────────
+  Free  (8)  : Subdomain, DNS, WHOIS, Ports, Tech,
+               CVE, HTTP Headers, SSL/TLS
+  Pro  (21)  : + Email Breach, Dir Discovery, CORS,
+               WAF Detect, Open Redirect, TLS Deep,
+               API Discovery, HTTP Methods, Clickjacking,
+               Cookie Audit, Info Disclosure,
+               Subdomain Takeover, Rate Limit Test,
+               MX Security, Network Topology, Zone Transfer,
+               CMS Scanner, Cert Chain, CSP Audit,
+               GeoIP Intel, Shodan Passive
+
+── LICENSING SYSTEM ──────────────────────────────────────
+  BETA MODE: LicenseEngine.BetaMode = true (current)
+             All 29 modules unlocked for everyone.
+
+  TRIAL MODE:
+  - User clicks "Start Trial" in Settings
+  - 7-day full access, HWID-bound
+  - One trial per machine
+  - Stored: encrypted file + registry backup
+
+  PRO KEY:
+  - User enters XXXX-XXXX-XXXX-XXXX key
+  - HWID-bound on first activation
+  - Offline-capable (no internet required)
+  - Optional online Firebase validation
+
+  TO ENABLE POST-BETA:
+  1. KeySystem.cs → set FIREBASE_URL + DB_SECRET
+  2. LicenseEngine.cs → set BetaMode = false
+  3. dotnet publish
+
+── DATA STORED LOCALLY ───────────────────────────────────
+  %LOCALAPPDATA%\Vector\
+    vector.db        — scan history (SQLite)
+    settings.json    — app preferences
+    .vec_lic         — encrypted license (hidden)
+    .vec_int         — integrity hash (hidden)
+    workspaces\      — saved scan sessions
+    logs\            — error + activity logs
+
+  Registry: HKCU\SOFTWARE\ObsidianLabs\Vector
+    License backup for tamper detection
+
+── POST-BUILD HARDENING (recommended) ───────────────────
+  Apply ConfuserEx or Obfuscar to Vector.exe after publish.
+  These are free, industry-standard .NET obfuscators.
+  Raises the bar against casual license bypass.
+
+── KNOWN NOTES ───────────────────────────────────────────
+  - No .ico bundled. Drop vector.ico in Vector\ folder.
+    Re-add to .csproj if you have a final icon ready.
+  - NVD CVE API rate-limits at 5 req/30s (free tier).
+    Deep scan CVE module may take 2-3 minutes.
+  - nmap optional but strongly recommended.
+
+═══════════════════════════════════════════════════════════
+  © 2026 p4inz — Obsidian Labs. All rights reserved.
+  Authorized security assessment use only.
+═══════════════════════════════════════════════════════════

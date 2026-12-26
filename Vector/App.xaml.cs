@@ -1,0 +1,45 @@
+namespace Vector
+{
+    public partial class App : Application
+    {
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
+
+            AppDomain.CurrentDomain.UnhandledException += (s, ex) =>
+                ErrorSystem.Handle(ex.ExceptionObject as Exception, fatal: true);
+
+            DispatcherUnhandledException += (s, ex) =>
+            {
+                ErrorSystem.Handle(ex.Exception, fatal: false);
+                ex.Handled = true;
+            };
+
+            Directory.CreateDirectory(AppSettings.DataDir);
+            Directory.CreateDirectory(AppSettings.WorkspacesDir);
+            Directory.CreateDirectory(AppSettings.LogsDir);
+
+            ScanDatabase.Init();
+            ActivityLog.Init();
+
+            // Integrity check — silent degrade only, never crash
+            if (!IntegrityGuard.Check())
+                ErrorSystem.Log("IntegrityGuard: mismatch detected on startup");
+            else
+                IntegrityGuard.RecordHash();
+
+            // License init — always before any UI touches AppSettings
+            AppSettings.Load();
+            LicenseEngine.Init();
+
+            // Deferred background re-validation (randomized timing)
+            _ = Task.Run(LicenseEngine.DeferredValidationAsync);
+        }
+
+        protected override void OnExit(System.Windows.ExitEventArgs e)
+        {
+            TrayService.Dispose();
+            base.OnExit(e);
+        }
+    }
+}

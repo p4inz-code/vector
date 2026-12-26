@@ -1,0 +1,28 @@
+# .NET / Visual Studio
+bin/
+obj/
+*.user
+*.suo
+*.cache
+.vs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Local runtime & user data
+.vec_lic
+.vec_int
+*.db
+*.db-shm
+*.db-wal
+settings.json
+logs/
+workspaces/
+
+# OS
+Thumbs.db
+.DS_Store
