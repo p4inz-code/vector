@@ -63,10 +63,12 @@ WORDLIST_DEEP = WORDLIST_STD + [
 # Severity mapping by path category
 def _classify_path(path: str, status: int) -> tuple[str, str]:
     """Returns (severity, reason)"""
+    if status == 403:
+        return "info", "Path returned 403 Forbidden (blocked by server or WAF)"
     path_l = path.lower()
 
     if any(x in path_l for x in [".env", "config.php", "wp-config", ".git/", "database.sql", "backup.sql", ".svn"]):
-        return "critical", "Sensitive config/secret file exposed"
+        return ("critical" if status == 200 else "info"), "Sensitive config/secret file exposed"
     if any(x in path_l for x in ["wp-admin", "phpmyadmin", "cpanel", "administrator", "/admin"]):
         return "high", "Admin panel accessible"
     if any(x in path_l for x in ["phpinfo", "server-status", "server-info", "debug", "actuator"]):

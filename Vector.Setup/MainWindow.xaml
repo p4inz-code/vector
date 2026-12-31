@@ -1,0 +1,154 @@
+<Window x:Class="Vector.Setup.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Vector OSINT — Setup &amp; Doctor"
+        Width="740" Height="520"
+        WindowStyle="None" AllowsTransparency="True"
+        Background="Transparent" WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType">
+  <Border Background="{StaticResource BgDeep}" BorderBrush="{StaticResource Border}"
+          BorderThickness="1" CornerRadius="6,0,6,6">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="44"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="26"/>
+      </Grid.RowDefinitions>
+
+      <!-- 44px Titlebar -->
+      <Border Grid.Row="0" Background="{StaticResource BgSurface}"
+              BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1"
+              Padding="14,0" MouseLeftButtonDown="OnDrag">
+        <Grid>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Path Data="M 12,2 L 21,6.5 V 13.5 C 21,17.8 17.2,20.8 12,22 C 6.8,20.8 3,17.8 3,13.5 V 6.5 Z M 7.5,8.5 L 12,17 L 16.5,8.5 M 12,4.5 V 7.5"
+                  Stroke="{StaticResource TextPrimary}" StrokeThickness="2"
+                  Width="16" Height="16" Stretch="Uniform" Margin="0,0,8,0"/>
+            <TextBlock Text="Vector Setup" FontSize="12.5" FontWeight="SemiBold"
+                       Foreground="{StaticResource TextPrimary}" Margin="0,0,14,0"/>
+            <Button x:Name="TabInstall" Content="Installer" Click="OnTabClick" Tag="install"
+                    Background="{StaticResource BgHover}" Foreground="{StaticResource TextPrimary}"
+                    BorderThickness="0" Padding="10,4" FontSize="12" Margin="0,0,4,0" Cursor="Hand"/>
+            <Button x:Name="TabDoctor" Content="Doctor" Click="OnTabClick" Tag="doctor"
+                    Background="Transparent" Foreground="{StaticResource TextSecondary}"
+                    BorderThickness="0" Padding="10,4" FontSize="12" Margin="0,0,4,0" Cursor="Hand"/>
+            <Button x:Name="TabUpdates" Content="Releases" Click="OnTabClick" Tag="updates"
+                    Background="Transparent" Foreground="{StaticResource TextSecondary}"
+                    BorderThickness="0" Padding="10,4" FontSize="12" Cursor="Hand"/>
+          </StackPanel>
+          <Button HorizontalAlignment="Right" VerticalAlignment="Center" Width="28" Height="26"
+                  Background="Transparent" BorderThickness="0" Cursor="Hand" Click="OnClose">
+            <Path Data="M 18,6 L 6,18 M 6,6 L 18,18" Stroke="{StaticResource TextMuted}"
+                  StrokeThickness="1.75" Width="12" Height="12" Stretch="Uniform"/>
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- Installer Panel -->
+      <Grid x:Name="PanelInstall" Grid.Row="1" Margin="28,24">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0">
+          <TextBlock Text="Install Vector OSINT" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+          <TextBlock Text="Dedicated setup installs binaries, bundles the 36-module Python engine, creates shortcuts, and enables Doctor + Release Check."
+                     FontSize="12.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,6,0,18"/>
+          <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="4" Padding="14,12">
+            <StackPanel>
+              <TextBlock Text="TARGET DIRECTORY" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextMuted}"/>
+              <TextBlock x:Name="TxtInstallDir" FontFamily="Cascadia Mono, Consolas" FontSize="12"
+                         Foreground="{StaticResource TextPrimary}" Margin="0,4,0,0"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <TextBox x:Name="TxtInstallLog" Grid.Row="1" IsReadOnly="True" Margin="0,14,0,14"
+                 Background="{StaticResource BgSurface}" Foreground="{StaticResource TextSecondary}"
+                 BorderBrush="{StaticResource Border}" BorderThickness="1" Padding="10"
+                 FontFamily="Cascadia Mono, Consolas" FontSize="11.5" TextWrapping="Wrap"
+                 VerticalScrollBarVisibility="Auto"/>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button Content="Uninstall" Background="Transparent" Foreground="{StaticResource Danger}"
+                  BorderBrush="{StaticResource Danger}" BorderThickness="1"
+                  Padding="14,8" FontSize="12.5" Margin="0,0,10,0" Cursor="Hand" Click="OnUninstall"/>
+          <Button x:Name="BtnInstall" Content="Install / Update" Background="{StaticResource Accent}"
+                  Foreground="{StaticResource AccentFg}" BorderThickness="0"
+                  Padding="18,8" FontSize="12.5" FontWeight="SemiBold" Cursor="Hand" Click="OnInstall"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- Doctor Panel -->
+      <Grid x:Name="PanelDoctor" Grid.Row="1" Margin="28,24" Visibility="Collapsed">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+          <TextBlock Text="Environment Doctor" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+          <TextBlock Text="Verifies Python 3.10+, pip dependencies, optional nmap/whois tools, and local SQLite health."
+                     FontSize="12.5" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0"/>
+        </StackPanel>
+        <Border Grid.Row="1" Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="4">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="DoctorList">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Padding="14,10" BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1">
+                    <Grid>
+                      <StackPanel>
+                        <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                        <TextBlock Text="{Binding Detail}" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="{StaticResource TextMuted}" Margin="0,2,0,0"/>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold"
+                                 FontFamily="Cascadia Mono, Consolas" Foreground="{Binding Color}"
+                                 HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Border>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+          <Button Content="Install Python Deps" Background="Transparent" Foreground="{StaticResource TextSecondary}"
+                  BorderBrush="{StaticResource Border}" BorderThickness="1"
+                  Padding="14,8" FontSize="12" Margin="0,0,10,0" Cursor="Hand" Click="OnFixDeps"/>
+          <Button Content="Run Doctor" Background="{StaticResource Accent}" Foreground="{StaticResource AccentFg}"
+                  BorderThickness="0" Padding="18,8" FontSize="12.5" FontWeight="SemiBold" Cursor="Hand" Click="OnRunDoctor"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- Updater Panel -->
+      <Grid x:Name="PanelUpdates" Grid.Row="1" Margin="28,24" Visibility="Collapsed">
+        <StackPanel>
+          <TextBlock Text="Release Checker" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+          <TextBlock Text="Checks GitHub Releases for p4inz-code/vector." FontSize="12.5" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,18"/>
+          <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="4" Padding="16">
+            <StackPanel>
+              <TextBlock x:Name="TxtUpdateStatus" Text="Click Check for Updates to query GitHub Releases."
+                         FontSize="12.5" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap"/>
+              <Button Content="Check for Updates" Background="{StaticResource Accent}" Foreground="{StaticResource AccentFg}"
+                      BorderThickness="0" Padding="16,8" FontSize="12.5" FontWeight="SemiBold"
+                      HorizontalAlignment="Left" Margin="0,14,0,0" Cursor="Hand" Click="OnCheckUpdates"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+
+      <!-- Status Strip -->
+      <Border Grid.Row="2" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Padding="14,0">
+        <Grid>
+          <TextBlock Text="VECTOR SETUP · DOCTOR · UPDATER" FontSize="10" FontFamily="Cascadia Mono, Consolas"
+                     Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+          <TextBlock Text="GPLv3 · P4inz Interactive Labs" FontSize="10" FontFamily="Cascadia Mono, Consolas"
+                     Foreground="{StaticResource TextMuted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+        </Grid>
+      </Border>
+    </Grid>
+  </Border>
+</Window>

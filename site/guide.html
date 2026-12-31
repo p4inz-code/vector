@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Modules &amp; Guide · Vector OSINT</title>
+  <meta name="description" content="Searchable index of all 36 modules, Entity Graph, IOC Pivot, Scheduled Drift Watch, AFK scan flags, and keyboard shortcuts in Vector OSINT v2.0.0.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=8">
+  <script>(function(){var s=localStorage.getItem('vector-theme')||'system';if(s==='light'||s==='dark')document.documentElement.setAttribute('data-theme',s);})();</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M 12,2 L 21,6.5 V 13.5 C 21,17.8 17.2,20.8 12,22 C 6.8,20.8 3,17.8 3,13.5 V 6.5 Z M 7.5,8.5 L 12,17 L 16.5,8.5 M 12,4.5 V 7.5"/></svg>
+        <span>Vector</span>
+        <span class="ver-pill">v2.0.0</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html">Overview</a>
+        <a href="guide.html" aria-current="page">Modules</a>
+        <a href="security.html">Security</a>
+        <a href="downloads.html">Downloads</a>
+      </nav>
+      <div class="header-actions">
+        <button id="header-theme-btn" type="button" class="icon-btn" aria-label="Toggle light or dark theme" title="Toggle theme">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a class="btn primary sm header-cta" href="downloads.html">Download v2.0.0</a>
+        <button id="mobile-menu-btn" type="button" class="icon-btn menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile" hidden>
+      <a href="index.html">Overview</a>
+      <a href="guide.html" aria-current="page">Modules (36)</a>
+      <a href="security.html">Security Architecture</a>
+      <a href="downloads.html">Downloads &amp; Source</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-intro">
+      <div class="wrap">
+        <h1>Modules &amp; Reference</h1>
+        <p>All 36 keyless intelligence modules executed by <code>engine/main.py</code> across four concurrent phases, plus desktop Entity Graph, IOC Pivoting, Scheduled Drift Watch, and shortcuts.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>All 36 Modules</h2>
+          <span id="mod-count" style="font:500 12px/1 var(--font-mono);color:var(--muted);">36 shown</span>
+        </div>
+
+        <label for="mod-filter" class="field-label">Filter modules by ID, name, or phase</label>
+        <div class="toolbar-row">
+          <input id="mod-filter" class="text-input" type="text" placeholder="Filter (e.g. wayback, secret, origin, bgp, tls)..." style="max-width:360px;">
+          <div class="filter-pills">
+            <button type="button" class="btn sm primary" data-phase-filter="all" aria-pressed="true">All (36)</button>
+            <button type="button" class="btn sm" data-phase-filter="passive" aria-pressed="false">Passive (16)</button>
+            <button type="button" class="btn sm" data-phase-filter="web" aria-pressed="false">Web (10)</button>
+            <button type="button" class="btn sm" data-phase-filter="network" aria-pressed="false">Network (5)</button>
+            <button type="button" class="btn sm" data-phase-filter="deep" aria-pressed="false">Deep (5)</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>ID</th><th>Module</th><th>Phase</th><th>Scope</th></tr>
+            </thead>
+            <tbody id="mod-tbody">
+              <tr><td><code>subdomain</code></td><td>Subdomain Enum</td><td>Passive Recon</td><td>Enumerates subdomains from passive sources and wordlist resolution</td></tr>
+              <tr><td><code>dns</code></td><td>DNS Recon</td><td>Passive Recon</td><td>Queries A, MX, SPF TXT, <code>_dmarc</code> TXT, NS, CAA, and DNSKEY (DNSSEC)</td></tr>
+              <tr><td><code>whois</code></td><td>WHOIS Lookup</td><td>Passive Recon</td><td>Parses registrar, creation/expiry dates, with RDAP fallback</td></tr>
+              <tr><td><code>ssl</code></td><td>SSL / TLS Analysis</td><td>Passive Recon</td><td>Checks negotiated TLS version and cipher suite strength</td></tr>
+              <tr><td><code>headers</code></td><td>HTTP Header Audit</td><td>Passive Recon</td><td>Audits HSTS, CSP, X-Content-Type-Options, Referrer-Policy</td></tr>
+              <tr><td><code>waf</code></td><td>WAF / CDN Detect</td><td>Passive Recon</td><td>Fingerprints WAF/CDN signatures and blocked-status bypass responses</td></tr>
+              <tr><td><code>breach</code></td><td>Email Breach Intel</td><td>Passive Recon</td><td>Checks public breach exposure, null MX, and harvester rules</td></tr>
+              <tr><td><code>tlsdeep</code></td><td>TLS Deep Inspection</td><td>Passive Recon</td><td>Checks TLS 1.3 / ECDHE PFS, HSTS preload, and CT log issuers</td></tr>
+              <tr><td><code>mx</code></td><td>Email / MX Security</td><td>Passive Recon</td><td>Evaluates SPF qualifiers, DMARC policy, DKIM selectors, MX, MTA-STS, TLSRPT, and BIMI</td></tr>
+              <tr><td><code>geoip</code></td><td>GeoIP &amp; ASN Intel</td><td>Passive Recon</td><td>Resolves hosting ASN, ISP, organization, and datacenter status</td></tr>
+              <tr><td><code>shodan</code></td><td>Shodan Passive Intel</td><td>Passive Recon</td><td>Queries InternetDB for indexed ports, tags, and hostnames</td></tr>
+              <tr><td><code>certchain</code></td><td>SSL Cert Chain Audit</td><td>Passive Recon</td><td>Validates trust store chain and HSTS preload eligibility</td></tr>
+              <tr><td><code>wayback</code></td><td>Wayback URL Intel</td><td>Passive Recon</td><td>Queries Wayback CDX API for archived configs, admin routes, and query parameters</td></tr>
+              <tr><td><code>cloud_enum</code></td><td>Cloud Bucket Enum</td><td>Passive Recon</td><td>Probes brand-slug storage endpoints across S3, GCS, Azure Blob, and DO Spaces</td></tr>
+              <tr><td><code>origin_intel</code></td><td>Origin IP Discovery</td><td>Passive Recon</td><td>Checks SPF/MX/bypass subdomains with HTML title and body corroboration</td></tr>
+              <tr><td><code>asn_bgp</code></td><td>ASN &amp; BGP RPKI Audit</td><td>Passive Recon</td><td>Queries RIPEstat for BGP prefix ownership, RPKI ROA validity, and AS peers</td></tr>
+              <tr><td><code>cors</code></td><td>CORS Policy Audit</td><td>Web &amp; Policy</td><td>Probes origins on existing endpoints for ACAO reflection and credentials</td></tr>
+              <tr><td><code>redirect</code></td><td>Open Redirect Scan</td><td>Web &amp; Policy</td><td>Tests redirect parameters concurrently across live endpoints</td></tr>
+              <tr><td><code>clickjack</code></td><td>Clickjacking Test</td><td>Web &amp; Policy</td><td>Verifies X-Frame-Options and CSP frame-ancestors enforcement</td></tr>
+              <tr><td><code>cookies</code></td><td>Cookie Security Audit</td><td>Web &amp; Policy</td><td>Checks Secure, HttpOnly, and SameSite flags on response cookies</td></tr>
+              <tr><td><code>csp</code></td><td>CSP Deep Audit</td><td>Web &amp; Policy</td><td>Flags unsafe-inline, unsafe-eval, wildcards, and missing reporting</td></tr>
+              <tr><td><code>httpmethods</code></td><td>HTTP Methods Audit</td><td>Web &amp; Policy</td><td>Checks TRACE, PUT, DELETE, and OPTIONS exposure</td></tr>
+              <tr><td><code>api</code></td><td>API Endpoint Discovery</td><td>Web &amp; Policy</td><td>Probes Swagger/OpenAPI, GraphQL, health, and actuator routes</td></tr>
+              <tr><td><code>cms</code></td><td>CMS Vuln Scanner</td><td>Web &amp; Policy</td><td>Identifies WordPress and Drupal paths when CMS headers/bodies exist</td></tr>
+              <tr><td><code>webquality</code></td><td>Web Quality &amp; Hygiene</td><td>Web &amp; Policy</td><td>Audits SRI, rel=noopener, mixed content, HTML comments, metadata, and robots.txt</td></tr>
+              <tr><td><code>wellknown_oidc</code></td><td>Well-Known &amp; OIDC</td><td>Web &amp; Policy</td><td>Inspects OpenID Connect, OAuth metadata, AssetLinks, AASA, and RFC 9116 security.txt</td></tr>
+              <tr><td><code>ports</code></td><td>Port Scan</td><td>Network &amp; DNS</td><td>Runs nmap or 128-thread TCP connect scan across common/deep ports</td></tr>
+              <tr><td><code>network</code></td><td>Network Topology Scan</td><td>Network &amp; DNS</td><td>Checks service ports and alternate HTTP/HTTPS listeners</td></tr>
+              <tr><td><code>zonetransfer</code></td><td>DNS Zone Transfer</td><td>Network &amp; DNS</td><td>Tests authoritative nameservers for exposed AXFR zone transfers</td></tr>
+              <tr><td><code>takeover</code></td><td>Subdomain Takeover</td><td>Network &amp; DNS</td><td>Detects dangling CNAME records pointing to unclaimed third-party services</td></tr>
+              <tr><td><code>ratelimit</code></td><td>Rate Limit Test</td><td>Network &amp; DNS</td><td>Probes authentication endpoints for brute-force throttling</td></tr>
+              <tr><td><code>tech</code></td><td>Tech Fingerprint</td><td>Deep &amp; CVE</td><td>Detects servers, CDNs, frameworks, and libraries from headers/HTML</td></tr>
+              <tr><td><code>infodisclosure</code></td><td>Info Disclosure Scan</td><td>Deep &amp; CVE</td><td>Checks .env, .git, dumps, and logs with SPA HTML fallback filtering</td></tr>
+              <tr><td><code>cve</code></td><td>CVE Lookup</td><td>Deep &amp; CVE</td><td>Queries NIST NVD v2 strictly for technologies actually detected</td></tr>
+              <tr><td><code>dirbrute</code></td><td>Dir &amp; File Discovery</td><td>Deep &amp; CVE</td><td>Scans paths and distinguishes accessible 200 responses from 403 WAF blocks</td></tr>
+              <tr><td><code>js_secrets</code></td><td>JS Secret &amp; Map Audit</td><td>Deep &amp; CVE</td><td>Audits bounded JS bundles for high-entropy keys, public sourcemaps, and internal URLs (redacted)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap split-2">
+        <div>
+          <h2>Controls &amp; Shortcuts</h2>
+          <p style="font-size:13.5px;color:var(--text-sec);margin-top:8px;">Desktop workflow options and keyboard navigation across views.</p>
+        </div>
+        <div class="spec-list">
+          <div class="spec-row"><div class="spec-k">Batch Target Box</div><div class="spec-v">Separate targets with commas, semicolons, or newlines. Normalizes, deduplicates, and scans with one authorization prompt.</div></div>
+          <div class="spec-row"><div class="spec-k">Watch Regex</div><div class="spec-v">Pass regex via <code>--watch</code> (e.g. <code>staging|s3</code>) to hunt across headers, root HTML, <code>robots.txt</code>, <code>sitemap.xml</code>, and <code>security.txt</code>.</div></div>
+          <div class="spec-row"><div class="spec-k">Custom Header</div><div class="spec-v">Inject authorized scope headers (e.g. <code>X-Scope: auth</code>) via <code>--header</code>.</div></div>
+          <div class="spec-row"><div class="spec-k">AFK Mode</div><div class="spec-v">Enables keep-awake via <code>SetThreadExecutionState</code>, supports up to 64 workers / 300s timeout / Max AFK depth, and writes JSON + TXT snapshots to <code>afk_exports</code>.</div></div>
+          <div class="spec-row"><div class="spec-k">Shortcuts</div><div class="spec-v"><code>Ctrl+K</code> focuses Target; <code>Ctrl+G</code> toggles Entity Graph; <code>Ctrl+1</code> to <code>Ctrl+6</code> switch tabs.</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <span>Vector OSINT · GNU GPLv3 · © 2026 Atharva Patil (p4inz), P4inz Interactive Labs</span>
+      <div class="footer-links">
+        <a href="downloads.html">Downloads</a>
+        <a href="guide.html">Modules</a>
+        <a href="security.html">Security</a>
+        <a href="https://github.com/p4inz-code/vector" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://atharvapatil.tech" target="_blank" rel="noopener">P4inz Labs</a>
+        <a href="llms.txt">llms.txt</a>
+        <a href="security.txt">security.txt</a>
+      </div>
+      <span class="theme-seg" role="group" aria-label="Theme">
+        <button type="button" data-theme-set="system" aria-pressed="true">System</button>
+        <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+      </span>
+    </div>
+  </footer>
+
+  <script src="site.js?v=8" defer></script>
+</body>
+</html>

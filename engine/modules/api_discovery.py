@@ -2,8 +2,9 @@
 API Endpoint Discovery Module
 Finds exposed API endpoints, docs, and admin interfaces.
 """
-import urllib.request, ssl, json
+import json, concurrent.futures
 from typing import Callable
+import requests
 
 PATHS = [
     "/api", "/api/v1", "/api/v2", "/api/v3",
@@ -22,10 +23,6 @@ PATHS = [
     "/api/users", "/api/user", "/api/admin",
 ]
 
-CTX = ssl.create_default_context()
-CTX.check_hostname = False
-CTX.verify_mode    = ssl.CERT_NONE
-
 RISK_PATHS = {
     "/actuator/env":   ("high",   "Spring Actuator env endpoint exposed", "Leaks environment variables and secrets.", "Disable actuator endpoints or restrict to internal network."),
     "/actuator":       ("high",   "Spring Actuator exposed", "Full actuator surface may leak config, heap dumps, and more.", "Secure or disable Spring Boot actuator endpoints."),
@@ -39,15 +36,8 @@ RISK_PATHS = {
 
 def _check(base_url: str, path: str) -> tuple[int, str]:
     try:
-        req = urllib.request.Request(
-            base_url + path,
-            headers={"User-Agent": "Mozilla/5.0 (Vector/2.0)"}
-        )
-        with urllib.request.urlopen(req, timeout=6, context=CTX) as r:
-            ct = r.headers.get("Content-Type", "")
-            return r.status, ct
-    except urllib.error.HTTPError as e:
-        return e.code, ""
+        r = requests.get(base_url + path, timeout=4, allow_redirects=False)
+        return r.status_code, r.headers.get("Content-Type", "")
     except Exception:
         return 0, ""
 
@@ -55,34 +45,35 @@ def run(target: str, depth: int, emit_finding: Callable) -> list:
     findings = []
     paths = PATHS if depth >= 2 else PATHS[:20]
 
+    base = f"https://{target}"
     for scheme in ["https", "http"]:
         base = f"{scheme}://{target}"
         try:
-            urllib.request.urlopen(
-                urllib.request.Request(base, headers={"User-Agent": "Vector/2.0"}),
-                timeout=5, context=CTX
-            )
+            requests.get(base, timeout=4, allow_redirects=False)
             break
         except Exception:
             continue
 
-    for path in paths:
-        code, ct = _check(base, path)
-        if code in (200, 201, 204):
-            if path in RISK_PATHS:
-                sev, title, detail, fix = RISK_PATHS[path]
-            elif "json" in ct or "yaml" in ct:
-                sev, title = "medium", f"API endpoint found: {path}"
-                detail = f"Returns {code} with content-type {ct}"
-                fix = "Verify this endpoint should be publicly accessible."
-            else:
-                sev, title = "info", f"Endpoint found: {path}"
-                detail = f"HTTP {code} at {base}{path}"
-                fix = ""
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
+        futs = {ex.submit(_check, base, p): p for p in paths}
+        for fut in concurrent.futures.as_completed(futs):
+            path = futs[fut]
+            code, ct = fut.result()
+            if code in (200, 201, 204):
+                if path in RISK_PATHS:
+                    sev, title, detail, fix = RISK_PATHS[path]
+                elif "json" in ct or "yaml" in ct:
+                    sev, title = "medium", f"API endpoint found: {path}"
+                    detail = f"Returns {code} with content-type {ct}"
+                    fix = "Verify this endpoint should be publicly accessible."
+                else:
+                    sev, title = "info", f"Endpoint found: {path}"
+                    detail = f"HTTP {code} at {base}{path}"
+                    fix = ""
 
-            emit_finding("api_discovery", sev, title, detail, fix)
-            findings.append({"module": "api_discovery", "severity": sev,
-                              "title": title, "detail": detail, "fix": fix})
+                emit_finding("api_discovery", sev, title, detail, fix)
+                findings.append({"module": "api_discovery", "severity": sev,
+                                  "title": title, "detail": detail, "fix": fix})
 
     if not findings:
         emit_finding("api_discovery", "info", "No exposed API endpoints found",

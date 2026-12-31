@@ -1,35 +1,39 @@
 # Vector OSINT Design Rules
 
-Version: 1.0.0
+Version: 2.0.0
 
-## Palette (Graphite & Cobalt)
+## Palette (Zinc-Obsidian Dark / Slate Light)
 
 Dark theme (default):
-- Background deep: `#0F1115`
-- Surface: `#15181F`
-- Card: `#1B1F28`
-- Elevated: `#232834`
-- Border: `#262C38`
-- Accent: `#3B82F6` and `#60A5FA`
-- Text primary: `#F1F5F9`
-- Text secondary: `#A0A8B8`
-- Text muted: `#7E8698`
+- Background deep: `#09090B`
+- Surface: `#0C0D12`
+- Card: `#111217`
+- Elevated: `#181920`
+- Hover: `#23252E`
+- Border: `#27272A`
+- Border strong: `#3F3F46`
+- Signal blue: `#3B82F6`
+- Text primary: `#F4F4F5`
+- Text secondary: `#B4B4BE`
+- Text muted: `#8E8E98`
 
 Light theme:
 - Background deep: `#F1F5F9`
 - Surface / Card: `#FFFFFF`
 - Elevated: `#F8FAFC`
+- Hover: `#E2E8F0`
 - Border: `#CBD5E1`
-- Accent: `#2563EB`
-- Text primary: `#0F172A`
-- Text secondary: `#475569`
-- Text muted: `#64748B`
+- Border strong: `#94A3B8`
+- Signal blue: `#2563EB`
+- Text primary: `#09090B`
+- Text secondary: `#3F3F46`
+- Text muted: `#52525B`
 
 ## Visual Signature
 
-- Custom V-Reticle geometric mark (`VectorLogoGeo` in `App.xaml`), no generic hexagon or stock icon packs.
+- Custom V-Reticle geometric mark (`VectorLogoGeo` in `App.xaml`).
 - One sharp top-right corner on cards (`CornerRadius="8,2,8,8"`).
-- Crisp 1px hairline borders, no gradients, no glow, no decorative emojis.
+- Crisp 1px hairline borders, tabular numerals on scores/counts/timings, no gradients, no glow, no decorative emojis.
 
 ## Motion
 
@@ -41,5 +45,5 @@ Light theme:
 
 - Zero OS-native UI controls: custom `ControlTemplate`s for `ComboBox`, `ComboBoxItem`, `CheckBox`, `ScrollBar`, `ToolTip`, and `ContextMenu` in `Vector/App.xaml`.
 - Custom `VectorDialog` (`Vector/VectorDialog.cs`) replaces OS `MessageBox`.
-- Custom `VectorSaveDialog` (`Vector/VectorSaveDialog.cs`) replaces OS `SaveFileDialog`.
-- Custom WPF tray popup (`Vector/TrayService.cs`) replaces WinForms `ContextMenuStrip`.
+- Custom `VectorSaveDialog` (`Vector/VectorSaveDialog.cs`) replaces OS Open/Save dialogs.
+- Custom `IocPivotDialog` and `DriftAlertWindow` (`Vector/TrayService.cs`) replace WinForms popups and balloon notifications.

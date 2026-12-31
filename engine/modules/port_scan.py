@@ -71,7 +71,7 @@ def _nmap_scan(target: str, ports: list[int]) -> dict[int, str]:
         return {}
 
 
-def _socket_scan_port(host: str, port: int, timeout: float = 1.0) -> bool:
+def _socket_scan_port(host: str, port: int, timeout: float = 0.45) -> bool:
     try:
         with socket.create_connection((host, port), timeout=timeout):
             return True
@@ -81,7 +81,7 @@ def _socket_scan_port(host: str, port: int, timeout: float = 1.0) -> bool:
 
 def _socket_scan(target: str, ports: list[int]) -> dict[int, str]:
     open_ports = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=50) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=128) as ex:
         futures = {ex.submit(_socket_scan_port, target, p): p for p in ports}
         for fut in concurrent.futures.as_completed(futures):
             port = futures[fut]

@@ -5,6 +5,7 @@ CVEs, and tags for the target IP.
 """
 import socket, json, urllib.request, urllib.error
 from typing import Callable
+from version import USER_AGENT
 
 
 def _resolve_ip(target: str) -> str:
@@ -18,7 +19,7 @@ def _internetdb(ip: str) -> dict:
     """Shodan InternetDB — free, no key, rate-limited"""
     try:
         url = f"https://internetdb.shodan.io/{ip}"
-        req = urllib.request.Request(url, headers={"User-Agent": "Vector/2.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=10) as r:
             return json.loads(r.read())
     except urllib.error.HTTPError as e:

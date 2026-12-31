@@ -135,9 +135,9 @@ def run(target: str, depth: int, emit_finding: Callable) -> list:
         emit_finding("tlsdeep", "info", f"Cipher: {cipher_name} ({cipher_bits} bits)",
                      "Strong cipher suite negotiated.", "")
 
-    # Forward Secrecy check
+    # Forward Secrecy check (all TLS 1.3 cipher suites enforce ephemeral PFS by RFC 8446)
     pfs_ciphers = ("ECDHE", "DHE", "ECDH")
-    has_pfs = any(pfs in cipher_name.upper() for pfs in pfs_ciphers)
+    has_pfs = (version == "TLSv1.3") or any(pfs in cipher_name.upper() for pfs in pfs_ciphers)
     if not has_pfs:
         emit_finding("tlsdeep", "medium", "No Forward Secrecy (PFS) in negotiated cipher",
                      f"Cipher {cipher_name} does not provide Perfect Forward Secrecy. "

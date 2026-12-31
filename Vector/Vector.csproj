@@ -9,11 +9,8 @@
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ImplicitUsings>disable</ImplicitUsings>
-    <Version>1.0.0</Version>
     <AssemblyTitle>Vector OSINT</AssemblyTitle>
-    <Company>P4inz Interactive Labs</Company>
     <Product>Vector OSINT</Product>
-    <Copyright>© 2026 Atharva Patil (p4inz) — P4inz Interactive Labs. All rights reserved.</Copyright>
     <Description>Professional OSINT and attack-surface intelligence workbench by Atharva Patil (p4inz) — P4inz Interactive Labs.</Description>
     <NeutralLanguage>en-US</NeutralLanguage>
     <ApplicationIcon>vector.ico</ApplicationIcon>

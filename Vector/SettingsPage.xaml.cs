@@ -1,11 +1,15 @@
 using System.Diagnostics;
-using MediaColor = System.Windows.Media.Color;
 
 namespace Vector
 {
     public partial class SettingsPage : System.Windows.Controls.Page
     {
-        public SettingsPage() { InitializeComponent(); Loaded += OnLoaded; }
+        public SettingsPage()
+        {
+            InitializeComponent();
+            Loaded += OnLoaded;
+            Unloaded += (_, _) => DriftSchedulerService.MonitorsUpdated -= RefreshMonitorsThreadSafe;
+        }
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
@@ -14,6 +18,59 @@ namespace Vector
             ChkReduceMotion.IsChecked = AppSettings.ReduceMotion;
             DataDirText.Text          = AppSettings.DataDir;
             VersionInfo.Text          = $"{Brand.FullName} v{Brand.Version}  ·  {Brand.BuildId}  ·  {Brand.Copyright}";
+            DriftSchedulerService.MonitorsUpdated += RefreshMonitorsThreadSafe;
+            LoadMonitors();
+        }
+
+        private void RefreshMonitorsThreadSafe() => Dispatcher.BeginInvoke(LoadMonitors);
+
+        private void LoadMonitors()
+        {
+            var items = ScanDatabase.GetMonitors().Select(m => new
+            {
+                m.Id,
+                m.Target,
+                Meta = $"{(m.Enabled ? "Active" : "Paused")} · Every {m.IntervalHours}h · Last new: {m.LastNewCount}",
+                ToggleText = m.Enabled ? "Pause" : "Resume",
+            }).ToList();
+            MonitorsList.ItemsSource     = items;
+            EmptyMonitorsText.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private async void OnRunMonitorNow(object sender, RoutedEventArgs e)
+        {
+            if (sender is FrameworkElement fe && fe.Tag is long id)
+            {
+                var mon = ScanDatabase.GetMonitors().FirstOrDefault(m => m.Id == id);
+                if (mon is null) return;
+                ToastService.Show($"Running monitor for {mon.Target}...", ToastKind.Info);
+                var note = await DriftSchedulerService.ExecuteMonitorAsync(mon);
+                ToastService.Show(
+                    note is not null ? $"Drift detected on {mon.Target}: {note.NewCount} new." : $"Monitor complete for {mon.Target} (no new drift).",
+                    note is not null ? ToastKind.Warn : ToastKind.Success);
+                LoadMonitors();
+            }
+        }
+
+        private void OnToggleMonitor(object sender, RoutedEventArgs e)
+        {
+            if (sender is FrameworkElement fe && fe.Tag is long id)
+            {
+                var mon = ScanDatabase.GetMonitors().FirstOrDefault(m => m.Id == id);
+                if (mon is null) return;
+                ScanDatabase.SetMonitorEnabled(id, !mon.Enabled);
+                LoadMonitors();
+            }
+        }
+
+        private void OnDeleteMonitor(object sender, RoutedEventArgs e)
+        {
+            if (sender is FrameworkElement fe && fe.Tag is long id)
+            {
+                ScanDatabase.DeleteMonitor(id);
+                LoadMonitors();
+                ToastService.Show("Monitor removed.", ToastKind.Info);
+            }
         }
 
         private void OnAutoSaveChanged(object sender, RoutedEventArgs e)
@@ -42,8 +99,7 @@ namespace Vector
                 "Clear History", "Clear", DialogTone.Danger)) return;
             try
             {
-                File.Delete(AppSettings.DbPath);
-                ScanDatabase.Init();
+                ScanDatabase.ClearAll();
                 ToastService.Show("Scan history cleared.", ToastKind.Success);
             }
             catch (Exception ex) { ToastService.Show($"Failed: {ex.Message}", ToastKind.Error); }

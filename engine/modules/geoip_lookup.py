@@ -5,6 +5,7 @@ Useful for understanding target infrastructure and identifying cloud/CDN.
 """
 import socket, json, urllib.request, urllib.error
 from typing import Callable
+from version import USER_AGENT
 
 
 def _resolve_ip(target: str) -> str:
@@ -18,7 +19,7 @@ def _ipapi(ip: str) -> dict:
     """Query ip-api.com (free, no key required, up to 45 req/min)"""
     try:
         url = f"http://ip-api.com/json/{ip}?fields=status,country,regionName,city,isp,org,as,hosting"
-        req = urllib.request.Request(url, headers={"User-Agent": "Vector/2.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=8) as r:
             return json.loads(r.read())
     except Exception:

@@ -31,6 +31,7 @@ TAKEOVER_SIGNATURES = {
 }
 
 import urllib.request, urllib.error, ssl
+from version import USER_AGENT
 CTX = ssl.create_default_context()
 CTX.check_hostname = False
 CTX.verify_mode    = ssl.CERT_NONE
@@ -48,7 +49,7 @@ def _get_cname(hostname: str) -> str:
 
 def _fetch_body(url: str) -> str:
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Vector/2.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=8, context=CTX) as r:
             return r.read(4096).decode("utf-8", errors="ignore").lower()
     except urllib.error.HTTPError as e:

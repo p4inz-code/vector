@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.17763.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>VectorSetup</AssemblyName>
+    <RootNamespace>Vector.Setup</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyTitle>Vector OSINT Setup &amp; Doctor</AssemblyTitle>
+    <Product>Vector OSINT Setup</Product>
+    <ApplicationIcon>..\Vector\vector.ico</ApplicationIcon>
+  </PropertyGroup>
+</Project>

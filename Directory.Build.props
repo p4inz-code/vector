@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <VectorVersionFile>$([System.IO.Path]::Combine('$(MSBuildThisFileDirectory)', 'VERSION'))</VectorVersionFile>
+    <VectorVersion Condition="Exists('$(VectorVersionFile)')">$([System.IO.File]::ReadAllText('$(VectorVersionFile)').Trim())</VectorVersion>
+    <VectorVersion Condition="'$(VectorVersion)' == ''">2.0.0</VectorVersion>
+    <Version>$(VectorVersion)</Version>
+    <AssemblyVersion>$(VectorVersion).0</AssemblyVersion>
+    <FileVersion>$(VectorVersion).0</FileVersion>
+    <InformationalVersion>$(VectorVersion)</InformationalVersion>
+    <Company>P4inz Interactive Labs</Company>
+    <Copyright>© 2026 Atharva Patil (p4inz) — P4inz Interactive Labs. All rights reserved.</Copyright>
+  </PropertyGroup>
+</Project>

@@ -17,10 +17,10 @@ namespace Vector
 
             var outer = new Border
             {
-                Background      = new SolidColorBrush(MediaColor.FromRgb(0x11, 0x11, 0x16)),
-                BorderBrush     = new SolidColorBrush(MediaColor.FromRgb(0x22, 0x22, 0x2E)),
+                Background      = Res("BgSurface", MediaColor.FromRgb(0x15, 0x18, 0x1F)),
+                BorderBrush     = Res("Border", MediaColor.FromRgb(0x26, 0x2C, 0x38)),
                 BorderThickness = new Thickness(1),
-                CornerRadius    = new CornerRadius(12),
+                CornerRadius    = new CornerRadius(6, 0, 6, 6),
             };
 
             var rootGrid = new Grid();
@@ -58,7 +58,7 @@ namespace Vector
             header.Children.Add(new TextBlock
             {
                 Text = f.Title, FontSize = 17, FontWeight = FontWeights.SemiBold,
-                Foreground = new SolidColorBrush(MediaColor.FromRgb(0xF1, 0xF0, 0xF7)),
+                Foreground = Res("TextPrimary", MediaColor.FromRgb(0xF1, 0xF5, 0xF9)),
                 TextWrapping = TextWrapping.Wrap, MaxWidth = 470,
             });
             Grid.SetRow(header, 0);
@@ -79,25 +79,29 @@ namespace Vector
             scroll.Content = body;
             Grid.SetRow(scroll, 2);
 
-            // Close button
-            var close = MakeCloseButton();
-            Grid.SetRow(close, 3);
+            // Close & Copy buttons
+            var actions = MakeActionButtons(f);
+            Grid.SetRow(actions, 3);
 
             grid.Children.Add(header);
             grid.Children.Add(meta);
             grid.Children.Add(scroll);
-            grid.Children.Add(close);
+            grid.Children.Add(actions);
 
             rootGrid.Children.Add(grid);
             outer.Child = rootGrid;
             Content     = outer;
         }
 
+        private static System.Windows.Media.Brush Res(string key, MediaColor fallback)
+            => (System.Windows.Media.Brush?)Application.Current?.TryFindResource(key)
+               ?? new SolidColorBrush(fallback);
+
         private static void AddPill(StackPanel parent, string label, string val)
         {
             parent.Children.Add(new Border
             {
-                Background    = new SolidColorBrush(MediaColor.FromRgb(0x1E, 0x1E, 0x28)),
+                Background    = Res("BgElevated", MediaColor.FromRgb(0x23, 0x28, 0x34)),
                 CornerRadius  = new CornerRadius(4),
                 Padding       = new Thickness(8, 3, 8, 3),
                 Margin        = new Thickness(0, 0, 8, 0),
@@ -105,7 +109,7 @@ namespace Vector
                 {
                     Text       = $"{label}: {val}",
                     FontSize   = 10, FontWeight = FontWeights.Medium,
-                    Foreground = new SolidColorBrush(MediaColor.FromRgb(0x6B, 0x6A, 0x7E)),
+                    Foreground = Res("TextSecondary", MediaColor.FromRgb(0xA0, 0xA8, 0xB8)),
                 },
             });
         }
@@ -116,13 +120,13 @@ namespace Vector
             {
                 Text       = heading,
                 FontSize   = 10, FontWeight = FontWeights.SemiBold,
-                Foreground = new SolidColorBrush(MediaColor.FromRgb(0x4E, 0x4D, 0x5E)),
+                Foreground = Res("TextMuted", MediaColor.FromRgb(0x7E, 0x86, 0x98)),
                 Margin     = new Thickness(0, 0, 0, 8),
             });
             parent.Children.Add(new TextBlock
             {
                 Text         = text, FontSize = 13, LineHeight = 21,
-                Foreground   = new SolidColorBrush(MediaColor.FromRgb(0x8B, 0x8A, 0x9B)),
+                Foreground   = Res("TextSecondary", MediaColor.FromRgb(0xA0, 0xA8, 0xB8)),
                 TextWrapping = TextWrapping.Wrap,
             });
         }
@@ -131,10 +135,10 @@ namespace Vector
         {
             var box = new Border
             {
-                Background      = new SolidColorBrush(MediaColor.FromRgb(0x0E, 0x24, 0x20)),
-                BorderBrush     = new SolidColorBrush(MediaColor.FromRgb(0x10, 0xB9, 0x81)),
+                Background      = Res("TealSubtle", MediaColor.FromRgb(0x0E, 0x26, 0x20)),
+                BorderBrush     = Res("Teal", MediaColor.FromRgb(0x10, 0xB9, 0x81)),
                 BorderThickness = new Thickness(1),
-                CornerRadius    = new CornerRadius(8),
+                CornerRadius    = new CornerRadius(4, 0, 4, 4),
                 Padding         = new Thickness(14, 12, 14, 12),
                 Margin          = new Thickness(0, 18, 0, 0),
             };
@@ -143,35 +147,57 @@ namespace Vector
             {
                 Text       = "RECOMMENDED FIX", FontSize = 10,
                 FontWeight = FontWeights.SemiBold,
-                Foreground = new SolidColorBrush(MediaColor.FromRgb(0x10, 0xB9, 0x81)),
+                Foreground = Res("Teal", MediaColor.FromRgb(0x10, 0xB9, 0x81)),
                 Margin     = new Thickness(0, 0, 0, 8),
             });
             inner.Children.Add(new TextBlock
             {
                 Text         = fix, FontSize = 13, LineHeight = 20,
-                Foreground   = new SolidColorBrush(MediaColor.FromRgb(0x8B, 0x8A, 0x9B)),
+                Foreground   = Res("TextSecondary", MediaColor.FromRgb(0xA0, 0xA8, 0xB8)),
                 TextWrapping = TextWrapping.Wrap,
             });
             box.Child = inner;
             parent.Children.Add(box);
         }
 
-        private Button MakeCloseButton()
+        private StackPanel MakeActionButtons(ScanFinding f)
         {
-            var btn = new Button
+            var row = new StackPanel
             {
-                Content             = "Close",
+                Orientation         = Orientation.Horizontal,
                 HorizontalAlignment = HorizontalAlignment.Right,
                 Margin              = new Thickness(0, 18, 0, 0),
-                Width = 90, Height = 38, FontSize = 13,
-                Cursor              = System.Windows.Input.Cursors.Hand,
-                Background          = new SolidColorBrush(MediaColor.FromRgb(0x1E, 0x1E, 0x28)),
-                Foreground          = new SolidColorBrush(MediaColor.FromRgb(0x8B, 0x8A, 0x9B)),
-                BorderBrush         = new SolidColorBrush(MediaColor.FromRgb(0x22, 0x22, 0x2E)),
-                BorderThickness     = new Thickness(1),
             };
-            btn.Click += (_, _) => Close();
-            return btn;
+
+            var copyBtn = new Button
+            {
+                Content = "Copy",
+                Style   = Application.Current?.TryFindResource("BtnGhost") as Style,
+                Margin  = new Thickness(0, 0, 8, 0),
+                Width   = 90,
+                Height  = 36,
+                FontSize = 13,
+            };
+            copyBtn.Click += (_, _) =>
+            {
+                var text = $"[{f.Severity}] {f.Title} ({f.Module})\n\n{f.Detail}"
+                         + (string.IsNullOrWhiteSpace(f.Fix) ? "" : $"\n\nFix: {f.Fix}");
+                System.Windows.Clipboard.SetText(text);
+                ToastService.Show("Copied finding to clipboard.", ToastKind.Info);
+            };
+            row.Children.Add(copyBtn);
+
+            var closeBtn = new Button
+            {
+                Content  = "Close",
+                Style    = Application.Current?.TryFindResource("BtnPrimary") as Style,
+                Width    = 90,
+                Height   = 36,
+                FontSize = 13,
+            };
+            closeBtn.Click += (_, _) => Close();
+            row.Children.Add(closeBtn);
+            return row;
         }
     }
 }

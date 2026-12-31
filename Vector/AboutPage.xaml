@@ -3,80 +3,139 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       Background="{DynamicResource BgDeep}">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Margin="32,28,32,40" MaxWidth="680" HorizontalAlignment="Left">
+    <Grid Margin="32,28,32,36">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="1.1*"/>
+        <ColumnDefinition Width="24"/>
+        <ColumnDefinition Width="1.2*"/>
+      </Grid.ColumnDefinitions>
 
-      <!-- Left-aligned header -->
-      <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
-        <Border Width="48" Height="48" CornerRadius="6,0,6,6"
-                Background="{DynamicResource AccentSubtle}"
-                BorderBrush="{DynamicResource AccentBorder}"
-                BorderThickness="1" Margin="0,0,16,0">
-          <Path Data="{StaticResource VectorLogoGeo}"
-                Stroke="{DynamicResource TextAccent}"
-                StrokeThickness="2.2"
-                StrokeStartLineCap="Square" StrokeEndLineCap="Square"
-                StrokeLineJoin="Miter"
-                Width="24" Height="24" Stretch="Uniform"
-                HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      <!-- Left column: Identity & summary -->
+      <StackPanel Grid.Column="0">
+        <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+          <StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+              <Border Width="48" Height="48" CornerRadius="6,0,6,6"
+                      Background="{DynamicResource AccentSubtle}"
+                      BorderBrush="{DynamicResource AccentBorder}"
+                      BorderThickness="1" Margin="0,0,14,0">
+                <Path Data="{StaticResource VectorLogoGeo}"
+                      Stroke="{DynamicResource TextAccent}"
+                      StrokeThickness="2.2"
+                      StrokeStartLineCap="Square" StrokeEndLineCap="Square"
+                      StrokeLineJoin="Miter"
+                      Width="24" Height="24" Stretch="Uniform"
+                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Vector OSINT" FontSize="20" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimary}"/>
+                <TextBlock x:Name="VerText" FontSize="11.5"
+                           FontFamily="Cascadia Mono, Consolas"
+                           Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
+              </StackPanel>
+            </StackPanel>
+
+            <TextBlock TextWrapping="Wrap" FontSize="12.5" LineHeight="20"
+                       Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,18">
+              Local-first OSINT and attack-surface intelligence workbench. Combines a native .NET 8 WPF
+              interface with a 36-module Python engine, SQLite case storage, and structured exports.
+            </TextBlock>
+
+            <StackPanel Orientation="Horizontal">
+              <Button Style="{StaticResource BtnPrimary}" Padding="14,8" Margin="0,0,10,0" Click="OnDiscord">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="Website" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                  <Path Style="{StaticResource LucideIcon}" Data="{StaticResource LucideExternalLink}"
+                        Stroke="{DynamicResource AccentFg}" Width="13" Height="13"/>
+                </StackPanel>
+              </Button>
+              <Button Style="{StaticResource BtnGhost}" Padding="14,8" Click="OnGitHub">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="GitHub" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                  <Path Style="{StaticResource LucideIcon}" Data="{StaticResource LucideExternalLink}"
+                        Stroke="{DynamicResource TextSecondary}" Width="13" Height="13"/>
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </StackPanel>
         </Border>
-        <StackPanel VerticalAlignment="Center">
-          <TextBlock Text="Vector OSINT" FontSize="22" FontWeight="SemiBold"
-                     Foreground="{DynamicResource TextPrimary}"/>
-          <TextBlock x:Name="VerText" FontSize="12"
-                     FontFamily="Cascadia Mono, Consolas"
-                     Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
-        </StackPanel>
+
+        <TextBlock x:Name="CopyText" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
       </StackPanel>
 
-      <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="20"
-                 Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,20">
-        Local-first OSINT and attack-surface intelligence workbench. Combines a native .NET 8 WPF interface
-        with a 29-module Python scan engine, local SQLite persistence, and structured exports.
-      </TextBlock>
+      <!-- Right column: Spec sheet + Module phases -->
+      <StackPanel Grid.Column="2">
+        <Border Style="{StaticResource Card}" Padding="0" Margin="0,0,0,16">
+          <StackPanel>
+            <Border Padding="16,11" Background="{DynamicResource BgElevated}"
+                    BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1">
+              <TextBlock Text="SPECIFICATION" Style="{StaticResource Label}"/>
+            </Border>
+            <Grid Margin="16,11">
+              <TextBlock Text="STUDIO" Style="{StaticResource Label}" VerticalAlignment="Center"/>
+              <TextBlock Text="P4inz Interactive Labs" FontSize="12" HorizontalAlignment="Right"
+                         Foreground="{DynamicResource TextPrimary}"/>
+            </Grid>
+            <Border Height="1" Background="{DynamicResource Border}"/>
+            <Grid Margin="16,11">
+              <TextBlock Text="AUTHOR" Style="{StaticResource Label}" VerticalAlignment="Center"/>
+              <TextBlock Text="Atharva Patil (p4inz)" FontSize="12" HorizontalAlignment="Right"
+                         Foreground="{DynamicResource TextPrimary}"/>
+            </Grid>
+            <Border Height="1" Background="{DynamicResource Border}"/>
+            <Grid Margin="16,11">
+              <TextBlock Text="LICENSE" Style="{StaticResource Label}" VerticalAlignment="Center"/>
+              <TextBlock Text="GNU General Public License v3.0" FontSize="12" HorizontalAlignment="Right"
+                         Foreground="{DynamicResource TextAccent}"/>
+            </Grid>
+            <Border Height="1" Background="{DynamicResource Border}"/>
+            <Grid Margin="16,11">
+              <TextBlock Text="RUNTIME" Style="{StaticResource Label}" VerticalAlignment="Center"/>
+              <TextBlock Text=".NET 8 WPF + Python 3.10+" FontSize="12" HorizontalAlignment="Right"
+                         FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextPrimary}"/>
+            </Grid>
+            <Border Height="1" Background="{DynamicResource Border}"/>
+            <Grid Margin="16,11">
+              <TextBlock Text="STORAGE" Style="{StaticResource Label}" VerticalAlignment="Center"/>
+              <TextBlock Text="Local SQLite + JSON" FontSize="12" HorizontalAlignment="Right"
+                         Foreground="{DynamicResource TextPrimary}"/>
+            </Grid>
+          </StackPanel>
+        </Border>
 
-      <!-- Spec table -->
-      <Border Style="{StaticResource Card}" Padding="0" Margin="0,0,0,20">
-        <StackPanel>
-          <Grid Margin="16,12">
-            <TextBlock Text="STUDIO" Style="{StaticResource Label}" VerticalAlignment="Center"/>
-            <TextBlock Text="P4inz Interactive Labs" FontSize="12" HorizontalAlignment="Right"
-                       Foreground="{DynamicResource TextPrimary}"/>
-          </Grid>
-          <Border Height="1" Background="{DynamicResource Border}"/>
-          <Grid Margin="16,12">
-            <TextBlock Text="AUTHOR" Style="{StaticResource Label}" VerticalAlignment="Center"/>
-            <TextBlock Text="Atharva Patil (p4inz)" FontSize="12" HorizontalAlignment="Right"
-                       Foreground="{DynamicResource TextPrimary}"/>
-          </Grid>
-          <Border Height="1" Background="{DynamicResource Border}"/>
-          <Grid Margin="16,12">
-            <TextBlock Text="LICENSE" Style="{StaticResource Label}" VerticalAlignment="Center"/>
-            <TextBlock Text="GNU General Public License v3.0 (GPLv3)" FontSize="12" HorizontalAlignment="Right"
-                       Foreground="{DynamicResource TextAccent}"/>
-          </Grid>
-          <Border Height="1" Background="{DynamicResource Border}"/>
-          <Grid Margin="16,12">
-            <TextBlock Text="MODULES" Style="{StaticResource Label}" VerticalAlignment="Center"/>
-            <TextBlock Text="29 active (100% unlocked)" FontSize="12" HorizontalAlignment="Right"
-                       FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextPrimary}"/>
-          </Grid>
-          <Border Height="1" Background="{DynamicResource Border}"/>
-          <Grid Margin="16,12">
-            <TextBlock Text="DATA STORAGE" Style="{StaticResource Label}" VerticalAlignment="Center"/>
-            <TextBlock Text="100% local SQLite + JSON" FontSize="12" HorizontalAlignment="Right"
-                       Foreground="{DynamicResource TextPrimary}"/>
-          </Grid>
-        </StackPanel>
-      </Border>
-
-      <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-        <Button Content="Website ↗" Style="{StaticResource BtnPrimary}"
-                Padding="16,8" Margin="0,0,10,0" Click="OnDiscord"/>
-        <Button Content="GitHub ↗" Style="{StaticResource BtnGhost}"
-                Padding="16,8" Click="OnGitHub"/>
+        <Border Style="{StaticResource Card}" Padding="0">
+          <StackPanel>
+            <Border Padding="16,11" Background="{DynamicResource BgElevated}"
+                    BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1">
+              <TextBlock Text="ENGINE PHASES (36 MODULES)" Style="{StaticResource Label}"/>
+            </Border>
+            <Grid Margin="16,10">
+              <TextBlock Text="Phase 1 · Passive Recon" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+              <TextBlock Text="16" FontSize="12" FontFamily="Cascadia Mono, Consolas"
+                         HorizontalAlignment="Right" Foreground="{DynamicResource TextPrimary}"/>
+            </Grid>
+            <Border Height="1" Background="{DynamicResource Border}"/>
+            <Grid Margin="16,10">
+              <TextBlock Text="Phase 2 · Web Policy &amp; Surface" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+              <TextBlock Text="10" FontSize="12" FontFamily="Cascadia Mono, Consolas"
+                         HorizontalAlignment="Right" Foreground="{DynamicResource TextPrimary}"/>
+            </Grid>
+            <Border Height="1" Background="{DynamicResource Border}"/>
+            <Grid Margin="16,10">
+              <TextBlock Text="Phase 3 · Network &amp; DNS" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+              <TextBlock Text="5" FontSize="12" FontFamily="Cascadia Mono, Consolas"
+                         HorizontalAlignment="Right" Foreground="{DynamicResource TextPrimary}"/>
+            </Grid>
+            <Border Height="1" Background="{DynamicResource Border}"/>
+            <Grid Margin="16,10">
+              <TextBlock Text="Phase 4 · Deep Tech &amp; CVE" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+              <TextBlock Text="5" FontSize="12" FontFamily="Cascadia Mono, Consolas"
+                         HorizontalAlignment="Right" Foreground="{DynamicResource TextPrimary}"/>
+            </Grid>
+          </StackPanel>
+        </Border>
       </StackPanel>
-
-      <TextBlock x:Name="CopyText" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
-    </StackPanel>
+    </Grid>
   </ScrollViewer>
 </Page>

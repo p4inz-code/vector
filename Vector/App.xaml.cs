@@ -2,9 +2,13 @@ namespace Vector
 {
     public partial class App : Application
     {
+        public static string? PendingCasePath { get; set; }
+
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+            if (e.Args.Length > 0 && e.Args[0].EndsWith(".veccase", StringComparison.OrdinalIgnoreCase) && File.Exists(e.Args[0]))
+                PendingCasePath = e.Args[0];
 
             AppDomain.CurrentDomain.UnhandledException += (s, ex) =>
                 ErrorSystem.Handle(ex.ExceptionObject as Exception, fatal: true);

@@ -34,4 +34,10 @@ jobs:
       - name: Build & Test WPF app
         run: |
           dotnet build Vector/Vector.csproj --configuration Release
+          dotnet build Vector.Setup/Vector.Setup.csproj --configuration Release
           dotnet test Vector.Tests/Vector.Tests.csproj --configuration Release
+
+      - name: Verify Website JS syntax
+        run: |
+          node --check site/app.js
+          node --check site/site.js

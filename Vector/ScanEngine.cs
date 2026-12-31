@@ -7,11 +7,13 @@ namespace Vector
 
         public ObservableCollection<ScanFinding> Findings { get; } = new();
         public ObservableCollection<ScanModule>  Modules  { get; } = new();
+        public ObservableCollection<ModuleGroup> Groups   { get; } = new();
 
-        public int    RiskScore    { get; private set; }
-        public string RiskLabel    { get; private set; } = "—";
-        public bool   IsRunning    { get; private set; }
-        public string Target       { get; private set; } = string.Empty;
+        public int    RiskScore     { get; private set; }
+        public string RiskLabel     { get; private set; } = "—";
+        public bool   IsRunning     { get; private set; }
+        public string Target        { get; private set; } = string.Empty;
+        public long   CurrentScanId => _currentScanId;
 
         public event Action?               Started;
         public event Action<ScanFinding>?  FindingAdded;
@@ -21,73 +23,139 @@ namespace Vector
         public event Action<string>?       Error;
 
         // ── Module registry ───────────────────────────────────────────────────
-        // (pythonId, displayName, icon, isPro)
-        private static readonly (string Id, string Name, string Icon, bool Pro)[] MODULE_DEFS =
+        // (pythonId, displayName, category)
+        private static readonly (string Id, string Name, string Category)[] MODULE_DEFS =
         {
-            // Free tier — core 8 modules
-            ("subdomain",      "Subdomain Enum",         "◈",  false),
-            ("dns",            "DNS Recon",               "⬡",  false),
-            ("whois",          "WHOIS Lookup",            "◉",  false),
-            ("ports",          "Port Scan",               "▣",  false),
-            ("tech",           "Tech Fingerprint",        "⬢",  false),
-            ("cve",            "CVE Lookup",              "⚠",  false),
-            ("headers",        "HTTP Header Audit",       "≡",  false),
-            ("ssl",            "SSL / TLS Analysis",      "⛨",  false),
-            // Pro tier v1
-            ("breach",         "Email Breach Intel",      "✉",  true),
-            ("dirbrute",       "Dir & File Discovery",    "⊞",  true),
-            ("cors",           "CORS Policy Audit",       "↔",  true),
-            ("waf",            "WAF / CDN Detect",        "⊕",  true),
-            ("redirect",       "Open Redirect Scan",      "⇢",  true),
-            ("tlsdeep",        "TLS Deep Inspection",     "⛔",  true),
-            // Pro tier v2 — 15 new modules
-            ("api",            "API Endpoint Discovery",  "◎",  true),
-            ("httpmethods",    "HTTP Methods Audit",      "⊜",  true),
-            ("clickjack",      "Clickjacking Test",       "⊡",  true),
-            ("cookies",        "Cookie Security Audit",   "⊟",  true),
-            ("infodisclosure", "Info Disclosure Scan",    "⊠",  true),
-            ("takeover",       "Subdomain Takeover",      "⊗",  true),
-            ("ratelimit",      "Rate Limit Test",         "◷",  true),
-            ("mx",             "Email / MX Security",     "◈",  true),
-            ("network",        "Network Topology Scan",   "◉",  true),
-            ("zonetransfer",   "DNS Zone Transfer",       "◆",  true),
-            ("cms",            "CMS Vuln Scanner",        "◇",  true),
-            ("certchain",      "SSL Cert Chain Audit",    "◊",  true),
-            ("csp",            "CSP Deep Audit",          "○",  true),
-            ("geoip",          "GeoIP & ASN Intel",       "◐",  true),
-            ("shodan",         "Shodan Passive Intel",    "◑",  true),
+            // Passive Recon (16)
+            ("subdomain",      "Subdomain Enum",         "Passive Recon"),
+            ("dns",            "DNS Recon",              "Passive Recon"),
+            ("whois",          "WHOIS Lookup",           "Passive Recon"),
+            ("ssl",            "SSL / TLS Analysis",     "Passive Recon"),
+            ("headers",        "HTTP Header Audit",      "Passive Recon"),
+            ("waf",            "WAF / CDN Detect",       "Passive Recon"),
+            ("breach",         "Email Breach Intel",     "Passive Recon"),
+            ("tlsdeep",        "TLS Deep Inspection",    "Passive Recon"),
+            ("mx",             "Email / MX Security",    "Passive Recon"),
+            ("geoip",          "GeoIP & ASN Intel",      "Passive Recon"),
+            ("shodan",         "Shodan Passive Intel",   "Passive Recon"),
+            ("certchain",      "SSL Cert Chain Audit",   "Passive Recon"),
+            ("wayback",        "Wayback URL Intel",      "Passive Recon"),
+            ("cloud_enum",     "Cloud Bucket Enum",      "Passive Recon"),
+            ("origin_intel",   "Origin IP Discovery",    "Passive Recon"),
+            ("asn_bgp",        "ASN & BGP RPKI Audit",   "Passive Recon"),
+            // Web & Policy (10)
+            ("cors",           "CORS Policy Audit",      "Web & Policy"),
+            ("redirect",       "Open Redirect Scan",     "Web & Policy"),
+            ("clickjack",      "Clickjacking Test",      "Web & Policy"),
+            ("cookies",        "Cookie Security Audit",  "Web & Policy"),
+            ("csp",            "CSP Deep Audit",         "Web & Policy"),
+            ("httpmethods",    "HTTP Methods Audit",     "Web & Policy"),
+            ("api",            "API Endpoint Discovery", "Web & Policy"),
+            ("cms",            "CMS Vuln Scanner",       "Web & Policy"),
+            ("webquality",     "Web Quality & Hygiene",  "Web & Policy"),
+            ("wellknown_oidc", "Well-Known & OIDC",      "Web & Policy"),
+            // Network & DNS (5)
+            ("ports",          "Port Scan",              "Network & DNS"),
+            ("network",        "Network Topology Scan",  "Network & DNS"),
+            ("zonetransfer",   "DNS Zone Transfer",      "Network & DNS"),
+            ("takeover",       "Subdomain Takeover",     "Network & DNS"),
+            ("ratelimit",      "Rate Limit Test",        "Network & DNS"),
+            // Deep & CVE (5)
+            ("tech",           "Tech Fingerprint",       "Deep & CVE"),
+            ("infodisclosure", "Info Disclosure Scan",   "Deep & CVE"),
+            ("cve",            "CVE Lookup",             "Deep & CVE"),
+            ("dirbrute",       "Dir & File Discovery",   "Deep & CVE"),
+            ("js_secrets",     "JS Secret & Map Audit",  "Deep & CVE"),
         };
 
         public void InitModules()
         {
             Modules.Clear();
-            foreach (var (id, name, icon, pro) in MODULE_DEFS)
+            Groups.Clear();
+            var groupMap = new Dictionary<string, ModuleGroup>();
+            foreach (var (id, name, category) in MODULE_DEFS)
             {
-                Modules.Add(new ScanModule { Id = id, Name = name, Icon = icon, IsPro = false });
+                var mod = new ScanModule { Id = id, Name = name, Category = category, IsEnabled = true };
+                Modules.Add(mod);
+                if (!groupMap.TryGetValue(category, out var grp))
+                {
+                    grp = new ModuleGroup { Name = category, IsExpanded = true };
+                    groupMap[category] = grp;
+                    Groups.Add(grp);
+                }
+                grp.Modules.Add(mod);
+                mod.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(ScanModule.IsEnabled))
+                        grp.SyncHeader();
+                };
             }
         }
 
-        private string BuildModuleArg()
+        public static bool MatchesProfile(string profile, string modId, string modCategory)
         {
-            return string.Join(",", MODULE_DEFS.Select(m => m.Id));
+            var p = (profile ?? "all").Trim().ToLowerInvariant();
+            if (p == "passive" || p.StartsWith("passive osint"))
+                return modCategory == "Passive Recon";
+            if (p == "web" || p.StartsWith("web surface"))
+                return modCategory == "Web & Policy";
+            if (p == "network" || p.StartsWith("network & dns"))
+                return modCategory == "Network & DNS";
+            if (p == "deep" || p.StartsWith("deep & cve"))
+                return modCategory == "Deep & CVE";
+            if (p == "quick" || p.StartsWith("quick triage"))
+                return modId is "dns" or "whois" or "ssl" or "headers" or "waf" or "geoip" or "origin_intel";
+            if (p == "email" || p.StartsWith("email & dns auth"))
+                return modId is "dns" or "mx" or "zonetransfer" or "breach";
+            if (p == "tls" || p.StartsWith("tls & certs"))
+                return modId is "ssl" or "tlsdeep" or "certchain";
+            return true;
         }
+
+        public static string[] GetModulesForProfile(string profile)
+            => MODULE_DEFS.Where(m => MatchesProfile(profile, m.Id, m.Category)).Select(m => m.Id).ToArray();
+
+        public void ApplyProfile(string profile)
+        {
+            foreach (var mod in Modules)
+                mod.IsEnabled = MatchesProfile(profile, mod.Id, mod.Category);
+            foreach (var g in Groups) g.SyncHeader();
+        }
+
+        private string[] GetSelectedModuleIds()
+            => Modules.Where(m => m.IsEnabled).Select(m => m.Id).ToArray();
 
         public async Task StartAsync(string target, ScanOptions opts)
         {
             if (IsRunning) return;
+            if (Modules.Count == 0) InitModules();
+
+            var selected = GetSelectedModuleIds();
+            if (selected.Length == 0)
+            {
+                Error?.Invoke("Select at least one module to run.");
+                return;
+            }
+
+            foreach (var m in Modules)
+            {
+                m.ElapsedMs    = 0;
+                m.FindingCount = 0;
+                m.Running      = false;
+                m.Status       = m.IsEnabled ? "Queued" : "Skipped";
+            }
 
             Target         = target;
             IsRunning      = true;
             RiskScore      = 0;
             RiskLabel      = "Scanning…";
             Findings.Clear();
-            InitModules();
 
             _currentScanId = ScanDatabase.InsertScan(target);
-            opts.Modules   = BuildModuleArg().Split(',');
+            opts.Modules   = selected;
 
             Started?.Invoke();
-            ActivityLog.Add("SCAN", target, $"Scan started — {Modules.Count} modules");
+            ActivityLog.Add("SCAN", target, $"Scan started — {selected.Length} modules");
 
             _bridge = new PythonBridge();
             _bridge.EventReceived += OnEvent;
@@ -109,6 +177,7 @@ namespace Vector
         {
             _bridge?.Cancel();
             IsRunning = false;
+            ScanDatabase.CompleteScan(_currentScanId, RiskScore, Findings.Count);
             ActivityLog.Add("SCAN", Target, "Scan cancelled by user");
         }
 
@@ -121,12 +190,14 @@ namespace Vector
                     case "finding":
                         var finding = new ScanFinding
                         {
-                            Module   = ev.Module,
-                            Severity = ParseSeverity(ev.Severity),
-                            Title    = ev.Title,
-                            Detail   = ev.Detail,
-                            Fix      = ev.Fix,
-                            Status   = "new",
+                            Module     = ev.Module,
+                            Severity   = ParseSeverity(ev.Severity),
+                            Title      = ev.Title,
+                            Detail     = ev.Detail,
+                            Evidence   = string.IsNullOrWhiteSpace(ev.Evidence) ? ev.Detail : ev.Evidence,
+                            Confidence = string.IsNullOrWhiteSpace(ev.Confidence) ? "Confirmed" : ev.Confidence,
+                            Fix        = ev.Fix,
+                            Status     = "new",
                         };
                         Findings.Add(finding);
                         ScanDatabase.InsertFinding(_currentScanId, Target, finding);
@@ -134,7 +205,7 @@ namespace Vector
                         break;
 
                     case "status":
-                        UpdateModuleStatus(ev.Module, ev.Status);
+                        UpdateModuleStatus(ev.Module, ev.Status, ev.Elapsed_Ms, ev.Count);
                         break;
 
                     case "risk":
@@ -158,11 +229,13 @@ namespace Vector
             });
         }
 
-        private void UpdateModuleStatus(string moduleId, string status)
+        private void UpdateModuleStatus(string moduleId, string status, int elapsedMs = 0, int count = 0)
         {
             var mod = Modules.FirstOrDefault(m => m.Id == moduleId);
             if (mod is null) return;
-            mod.Status  = status switch
+            mod.ElapsedMs    = elapsedMs;
+            mod.FindingCount = count;
+            mod.Status       = status switch
             {
                 "running" => "Running",
                 "done"    => "Done",
@@ -178,6 +251,7 @@ namespace Vector
             Application.Current.Dispatcher.BeginInvoke(() =>
             {
                 IsRunning = false;
+                ScanDatabase.CompleteScan(_currentScanId, RiskScore, Findings.Count);
                 if (code != 0)
                     Error?.Invoke($"Engine exited with code {code}. Check logs.");
             });

@@ -1,11 +1,10 @@
 @echo off
-title Vector Offensive Suite — Build Script
-color 0A
+title Vector OSINT — Build Script
 echo.
 echo  ============================================
-echo   Vector Offensive Suite v1.0.0
-echo   OBSIDIAN-V  ^|  Obsidian Labs
-echo   by p4inz  ^|  discord.gg/obsidianlabs
+echo   Vector OSINT v2.0.0
+echo   P4inz Interactive Labs ^| Atharva Patil (p4inz)
+echo   GNU GPLv3 Local-First Workbench
 echo  ============================================
 echo.
 echo [1/3] Installing Python engine dependencies...
@@ -15,20 +14,20 @@ echo  Done.
 echo.
 echo [2/3] Building Vector...
 cd Vector
-dotnet build -c Debug --nologo -v quiet
+dotnet build -c Release --nologo -v quiet
 if errorlevel 1 ( echo  ERROR: Build failed. Check errors above. & pause & exit /b 1 )
 cd ..
 echo  Done.
 echo.
-echo [3/3] Copying engine to output...
-set OUTDIR=Vector\bin\Debug\net8.0-windows10.0.17763.0
+echo [3/3] Staging engine beside binary...
+set OUTDIR=Vector\bin\Release\net8.0-windows10.0.17763.0
 if not exist "%OUTDIR%\engine" mkdir "%OUTDIR%\engine"
-xcopy /E /Y /Q engine "%OUTDIR%\engine\"
+xcopy /E /Y /Q engine "%OUTDIR%\engine\" >nul
 echo  Done.
 echo.
 echo  ============================================
 echo   Build complete.
-echo   Run: %OUTDIR%\Vector.exe  (as Administrator)
+echo   Launch: %OUTDIR%\Vector.exe
 echo  ============================================
 echo.
 pause

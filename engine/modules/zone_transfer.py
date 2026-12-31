@@ -13,7 +13,8 @@ def _get_ns_records(domain: str) -> list[str]:
             stderr=subprocess.DEVNULL, timeout=8, text=True
         )
         ns = re.findall(r"nameserver\s*=\s*(.+)", out, re.IGNORECASE)
-        return [n.strip().rstrip(".") for n in ns]
+        return [n.strip().rstrip(".") for n in ns
+                if re.fullmatch(r"[A-Za-z0-9.-]{1,253}", n.strip().rstrip(".")) and not n.strip().startswith("-")]
     except Exception:
         return []
 

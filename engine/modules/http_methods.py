@@ -4,6 +4,7 @@ Tests for dangerous or misconfigured HTTP methods (PUT, DELETE, TRACE, etc.)
 """
 import urllib.request, urllib.error, ssl
 from typing import Callable
+from version import USER_AGENT
 
 CTX = ssl.create_default_context()
 CTX.check_hostname = False
@@ -32,7 +33,7 @@ def _test_method(base_url: str, method: str) -> int:
         req = urllib.request.Request(
             base_url,
             method=method,
-            headers={"User-Agent": "Vector/2.0"}
+            headers={"User-Agent": USER_AGENT}
         )
         with urllib.request.urlopen(req, timeout=6, context=CTX) as r:
             return r.status
@@ -44,7 +45,7 @@ def _test_method(base_url: str, method: str) -> int:
 def _get_allow_header(base_url: str) -> list[str]:
     try:
         req = urllib.request.Request(base_url, method="OPTIONS",
-                                     headers={"User-Agent": "Vector/2.0"})
+                                     headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=6, context=CTX) as r:
             allow = r.headers.get("Allow", "")
             return [m.strip().upper() for m in allow.split(",") if m.strip()]

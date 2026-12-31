@@ -1,0 +1,23 @@
+# Vector OSINT
+
+> Local-first Windows OSINT and attack-surface intelligence workbench by P4inz Interactive Labs (Atharva Patil / p4inz).
+
+Version: v2.0.0
+License: GNU GPLv3
+Repository: https://github.com/p4inz-code/vector
+Website: https://p4inz-code.github.io/vector/
+
+## Pages
+- Overview & Vector Lite: https://p4inz-code.github.io/vector/
+- Download Center (VectorSetup.exe & Portable): https://p4inz-code.github.io/vector/downloads.html
+- Guide & 36 Modules Reference: https://p4inz-code.github.io/vector/guide.html
+- Security Architecture & Guard Tests: https://p4inz-code.github.io/vector/security.html
+- Security Policy: https://p4inz-code.github.io/vector/security.txt
+
+## Key Capabilities
+- 36 keyless intelligence modules across Passive Recon (16), Web & Policy (10), Network & DNS (5), and Deep Tech & CVE (5)
+- 5-column layered Entity Relationship Graph + 1-Click IOC Pivoting
+- Scheduled Drift Watch with SQLite WAL persistence and custom WPF alerts
+- Exposure Chain Correlator, Investigator triage, and VECCASE2 encrypted containers (PBKDF2-SHA512 + HKDF + AES-256-GCM AAD)
+- Exports: SARIF 2.1.0, XML, NDJSON, HTML, JSON, CSV, Markdown, and Plain Text
+- VectorSetup.exe installer with Environment Doctor diagnostics and GitHub release check

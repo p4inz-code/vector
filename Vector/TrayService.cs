@@ -88,7 +88,7 @@ namespace Vector
             AddItem("New Scan", () => ShowMainWindow("scan"));
             stack.Children.Add(new Separator { Margin = new Thickness(4, 2, 4, 2) });
             AddItem("Website",  () => Brand.OpenDiscord());
-            AddItem("Exit",     () => Application.Current.Shutdown());
+            AddItem("Exit",     () => Application.Current?.Shutdown());
 
             win.Content = new Border
             {
@@ -125,8 +125,103 @@ namespace Vector
 
         public static void Dispose()
         {
+            try { _driftWin?.Close(); } catch { }
             _menuWin?.Close();
             _icon?.Dispose();
+        }
+
+        private static Window? _driftWin;
+
+        /// <summary>
+        /// Custom Graphite &amp; Cobalt WPF notification window anchored above tray (replaces OS balloon toast, P4INZ_RULES #1).
+        /// </summary>
+        public static void ShowDriftAlert(string target, int newCount, int riskDelta)
+        {
+            try
+            {
+                _driftWin?.Close();
+
+                var bgSurface = (System.Windows.Media.Brush?)Application.Current?.TryFindResource("BgSurface")
+                                ?? new SolidColorBrush(Color.FromRgb(0x0C, 0x0D, 0x12));
+                var border    = (System.Windows.Media.Brush?)Application.Current?.TryFindResource("BorderStrong")
+                                ?? new SolidColorBrush(Color.FromRgb(0x3F, 0x3F, 0x46));
+                var warn      = (System.Windows.Media.Brush?)Application.Current?.TryFindResource("Warn")
+                                ?? new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B));
+                var textPri   = (System.Windows.Media.Brush?)Application.Current?.TryFindResource("TextPrimary")
+                                ?? new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF5));
+                var textSec   = (System.Windows.Media.Brush?)Application.Current?.TryFindResource("TextSecondary")
+                                ?? new SolidColorBrush(Color.FromRgb(0xB4, 0xB4, 0xBE));
+
+                var win = new Window
+                {
+                    Width              = 320,
+                    SizeToContent      = System.Windows.SizeToContent.Height,
+                    WindowStyle        = WindowStyle.None,
+                    AllowsTransparency = true,
+                    Background         = Brushes.Transparent,
+                    Topmost            = true,
+                    ShowInTaskbar      = false,
+                    ResizeMode         = ResizeMode.NoResize,
+                };
+
+                var stack = new StackPanel();
+                stack.Children.Add(new Border { Height = 2, Background = warn, Margin = new Thickness(0, 0, 0, 10) });
+                stack.Children.Add(new TextBlock
+                {
+                    Text       = "Attack-Surface Drift Detected",
+                    FontSize   = 12.5,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = textPri,
+                    Margin     = new Thickness(0, 0, 0, 4),
+                });
+                var deltaText = riskDelta > 0 ? $"Risk +{riskDelta}" : "Baseline updated";
+                stack.Children.Add(new TextBlock
+                {
+                    Text         = $"{target}  ·  {newCount} new exposure(s)  ·  {deltaText}",
+                    FontSize     = 11.5,
+                    Foreground   = textSec,
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin       = new Thickness(0, 0, 0, 10),
+                });
+
+                var openBtn = new Button
+                {
+                    Content             = "Inspect in History",
+                    Style               = Application.Current?.TryFindResource("BtnGhost") as Style,
+                    Padding             = new Thickness(10, 4, 10, 4),
+                    FontSize            = 11,
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                };
+                openBtn.Click += (_, _) =>
+                {
+                    win.Close();
+                    ShowMainWindow("history");
+                };
+                stack.Children.Add(openBtn);
+
+                win.Content = new Border
+                {
+                    Background      = bgSurface,
+                    BorderBrush     = border,
+                    BorderThickness = new Thickness(1),
+                    CornerRadius    = new CornerRadius(8, 2, 8, 8),
+                    Padding         = new Thickness(14, 12, 14, 12),
+                    Child           = stack,
+                };
+
+                var wa = System.Windows.SystemParameters.WorkArea;
+                win.Left = wa.Right - win.Width - 14;
+                win.Top  = wa.Bottom - 126;
+
+                var autoClose = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
+                autoClose.Tick += (_, _) => { autoClose.Stop(); try { win.Close(); } catch { } };
+                win.Closed += (_, _) => autoClose.Stop();
+                autoClose.Start();
+
+                _driftWin = win;
+                win.Show();
+            }
+            catch { }
         }
     }
 }

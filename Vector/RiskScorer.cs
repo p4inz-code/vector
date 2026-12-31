@@ -4,6 +4,29 @@ namespace Vector
 {
     public static class RiskScorer
     {
+        private static readonly HashSet<string> HighImpactModules = new(StringComparer.OrdinalIgnoreCase)
+            { "breach", "dirbrute", "cors", "redirect", "ports" };
+
+        public static int Calculate(IEnumerable<ScanFinding> findings)
+        {
+            double score = 0;
+            foreach (var f in findings)
+            {
+                double weight = f.Severity switch
+                {
+                    Severity.Critical => 25,
+                    Severity.High     => 12,
+                    Severity.Medium   => 5,
+                    Severity.Low      => 2,
+                    _                 => 0,
+                };
+                if (weight > 0 && HighImpactModules.Contains(f.Module))
+                    weight *= 1.3;
+                score += weight;
+            }
+            return Math.Min((int)score, 100);
+        }
+
         public static string Label(int score) => score switch
         {
             >= 80 => "Critical",

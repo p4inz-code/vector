@@ -2,12 +2,9 @@
 Information Disclosure Module
 Finds exposed sensitive files: .env, .git, backup files, debug pages, config leaks.
 """
-import urllib.request, urllib.error, ssl, re
+import re, concurrent.futures
 from typing import Callable
-
-CTX = ssl.create_default_context()
-CTX.check_hostname = False
-CTX.verify_mode    = ssl.CERT_NONE
+import requests
 
 SENSITIVE_PATHS = [
     ("/.env",                  "critical", ".env file exposed",       "Environment file may contain DB passwords, API keys, secrets."),
@@ -39,22 +36,18 @@ SENSITIVE_PATHS = [
 ]
 
 CONTENT_LEAKS = [
-    (r"password\s*=\s*['\"].+['\"]",    "critical", "Password in response body"),
-    (r"api[_-]?key\s*=\s*['\"].+['\"]", "critical", "API key in response body"),
-    (r"secret\s*=\s*['\"].+['\"]",      "critical", "Secret in response body"),
-    (r"DB_PASSWORD\s*=\s*.+",           "critical", "DB password in env file"),
-    (r"mysql://[^:\s]+:[^@\s]+@",       "critical", "Database connection string"),
-    (r"exception|stack trace|traceback", "medium",  "Stack trace in response"),
+    (r"password\s*=\s*['\"][^'\"\r\n]{1,128}['\"]",    "critical", "Password in response body"),
+    (r"api[_-]?key\s*=\s*['\"][^'\"\r\n]{1,128}['\"]", "critical", "API key in response body"),
+    (r"secret\s*=\s*['\"][^'\"\r\n]{1,128}['\"]",      "critical", "Secret in response body"),
+    (r"DB_PASSWORD\s*=\s*[^\s\r\n]{1,128}",            "critical", "DB password in env file"),
+    (r"mysql://[^:\s]{1,64}:[^@\s]{1,64}@",            "critical", "Database connection string"),
+    (r"exception|stack trace|traceback",               "medium",   "Stack trace in response"),
 ]
 
 def _check(url: str) -> tuple[int, str]:
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Vector/2.0"})
-        with urllib.request.urlopen(req, timeout=6, context=CTX) as r:
-            body = r.read(4096).decode("utf-8", errors="ignore")
-            return r.status, body
-    except urllib.error.HTTPError as e:
-        return e.code, ""
+        r = requests.get(url, timeout=4, allow_redirects=False)
+        return r.status_code, (r.text[:4096] if r.text else "")
     except Exception:
         return 0, ""
 
@@ -62,35 +55,44 @@ def run(target: str, depth: int, emit_finding: Callable) -> list:
     findings = []
     paths    = SENSITIVE_PATHS if depth >= 2 else SENSITIVE_PATHS[:20]
 
+    base = f"https://{target}"
+    root_code, root_body = 0, ""
     for scheme in ["https", "http"]:
         base = f"{scheme}://{target}"
-        code, _ = _check(base)
-        if code > 0:
+        root_code, root_body = _check(base)
+        if root_code > 0:
             break
 
-    for path, sev, title, detail in paths:
-        code, body = _check(base + path)
-        if code in (200, 206):
-            fix = f"Remove {path} from the web root immediately. Add to .gitignore."
-            emit_finding("info_disclosure", sev, title,
-                         f"{base}{path} returns HTTP 200. {detail}", fix)
-            findings.append({"module": "info_disclosure", "severity": sev,
-                              "title": title, "detail": detail, "fix": fix})
+    is_spa_html = "<html" in root_body.lower()
 
-            # Scan body for embedded secrets
-            if body:
-                for pattern, leak_sev, leak_title in CONTENT_LEAKS:
-                    if re.search(pattern, body, re.IGNORECASE):
-                        emit_finding("info_disclosure", leak_sev,
-                                     f"{leak_title} in {path}",
-                                     f"Pattern matched in response body of {path}.",
-                                     "Remove file from public access immediately.")
-                        findings.append({"module": "info_disclosure",
-                                          "severity": leak_sev,
-                                          "title": leak_title,
-                                          "detail": f"Found in {path}",
-                                          "fix": "Remove file from web root."})
-                        break
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
+        futs = {ex.submit(_check, base + p): (p, s, t, d) for p, s, t, d in paths}
+        for fut in concurrent.futures.as_completed(futs):
+            path, sev, title, detail = futs[fut]
+            code, body = fut.result()
+            if code in (200, 206):
+                # Ignore SPA catch-all HTML fallbacks masquerading as config/secret files
+                if is_spa_html and ("<html" in body.lower() or "<!doctype html" in body.lower()):
+                    continue
+                fix = f"Remove {path} from the web root immediately. Add to .gitignore."
+                emit_finding("info_disclosure", sev, title,
+                             f"{base}{path} returns HTTP 200. {detail}", fix)
+                findings.append({"module": "info_disclosure", "severity": sev,
+                                  "title": title, "detail": detail, "fix": fix})
+
+                if body:
+                    for pattern, leak_sev, leak_title in CONTENT_LEAKS:
+                        if re.search(pattern, body, re.IGNORECASE):
+                            emit_finding("info_disclosure", leak_sev,
+                                         f"{leak_title} in {path}",
+                                         f"Pattern matched in response body of {path}.",
+                                         "Remove file from public access immediately.")
+                            findings.append({"module": "info_disclosure",
+                                              "severity": leak_sev,
+                                              "title": leak_title,
+                                              "detail": f"Found in {path}",
+                                              "fix": "Remove file from web root."})
+                            break
 
     if not findings:
         emit_finding("info_disclosure", "info", "No sensitive files found",

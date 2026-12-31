@@ -62,14 +62,25 @@ SEARCH_TERMS = {
 def run(target: str, depth: int, emit_finding: Callable) -> list:
     findings = []
 
-    # Read tech findings from a shared state file (written by tech_fp)
-    # If not available, do generic top-target queries
-    tech_names = list(SEARCH_TERMS.keys())[:5 if depth < 2 else len(SEARCH_TERMS)]
+    from modules.tech_fp import detect_technologies
+    detected = detect_technologies(target)
+    tech_names = []
+    for key, term in SEARCH_TERMS.items():
+        for d in detected:
+            if key.lower() in d.lower():
+                # Prefer full versioned name (e.g. "Nginx 1.18.0") when available
+                tech_names.append((d if _extract_version(d) else key, d if _extract_version(d) else term))
+                break
 
-    for tech_key in tech_names:
-        search_term = SEARCH_TERMS[tech_key]
+    if not tech_names:
+        emit_finding("cve", "info", "No versioned/CMS product CVEs to query",
+                     f"Detected stack ({', '.join(detected) if detected else 'none'}) exposes no vulnerable CMS or backend server version headers.", "")
+        return findings
+
+    for idx, (tech_key, search_term) in enumerate(tech_names[:6]):
+        if idx > 0:
+            time.sleep(REQUEST_DELAY)
         vulns = _query_nvd(search_term)
-        time.sleep(REQUEST_DELAY)
 
         if not vulns:
             continue

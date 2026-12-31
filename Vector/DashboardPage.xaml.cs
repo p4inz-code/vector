@@ -10,7 +10,7 @@ namespace Vector
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
-            SubText.Text = $"Welcome back — {DateTime.Now:dddd, d MMMM yyyy}";
+            SubText.Text = DateTime.Now.ToString("ddd, dd MMM yyyy");
             LoadStats();
             LoadRecent();
         }
@@ -55,9 +55,18 @@ namespace Vector
             if (string.IsNullOrEmpty(t)) return;
             if (Window.GetWindow(this) is MainWindow mw)
             {
-                mw.Navigate("scan");
-                // Pass target via a simple shared state
                 ScanState.PendingTarget = t;
+                mw.Navigate("scan");
+            }
+        }
+
+        private void OnRecentRowActivate(object sender, RoutedEventArgs e)
+        {
+            if (sender is FrameworkElement fe && fe.Tag is string target &&
+                !string.IsNullOrEmpty(target) && Window.GetWindow(this) is MainWindow mw)
+            {
+                ScanState.PendingTarget = target;
+                mw.Navigate("scan");
             }
         }
 

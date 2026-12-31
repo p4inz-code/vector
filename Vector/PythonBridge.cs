@@ -21,7 +21,7 @@ namespace Vector
             {
                 try
                 {
-                    var p = Process.Start(new ProcessStartInfo(candidate, "--version")
+                    using var p = Process.Start(new ProcessStartInfo(candidate, "--version")
                     {
                         RedirectStandardOutput = true,
                         RedirectStandardError  = true,
@@ -61,6 +61,10 @@ namespace Vector
             if (!File.Exists(engine))
                 throw new FileNotFoundException($"Python engine not found at:\n{engine}\n\nMake sure the engine/ folder is in the same directory as Vector.exe.");
 
+            _proc?.Dispose();
+            _cts.Dispose();
+            _cts = new CancellationTokenSource();
+
             var psi = new ProcessStartInfo(python)
             {
                 RedirectStandardOutput = true,
@@ -75,8 +79,33 @@ namespace Vector
             psi.ArgumentList.Add(target);
             psi.ArgumentList.Add("--depth");
             psi.ArgumentList.Add(opts.Depth.ToString());
+            psi.ArgumentList.Add("--timeout");
+            psi.ArgumentList.Add(opts.TimeoutSeconds.ToString());
             psi.ArgumentList.Add("--modules");
             psi.ArgumentList.Add(string.Join(",", opts.Modules));
+            psi.ArgumentList.Add("--workers");
+            psi.ArgumentList.Add(opts.Workers.ToString());
+            if (!string.IsNullOrWhiteSpace(opts.UserAgent))
+            {
+                psi.ArgumentList.Add("--ua");
+                psi.ArgumentList.Add(opts.UserAgent);
+            }
+            if (!opts.VerifyTls)
+                psi.ArgumentList.Add("--no-verify-tls");
+            if (!opts.FollowRedirects)
+                psi.ArgumentList.Add("--no-redirects");
+            if (opts.Jitter)
+                psi.ArgumentList.Add("--jitter");
+            if (!string.IsNullOrWhiteSpace(opts.CustomHeader))
+            {
+                psi.ArgumentList.Add("--header");
+                psi.ArgumentList.Add(opts.CustomHeader.Trim());
+            }
+            if (!string.IsNullOrWhiteSpace(opts.WatchPattern))
+            {
+                psi.ArgumentList.Add("--watch");
+                psi.ArgumentList.Add(opts.WatchPattern.Trim());
+            }
 
             _proc = new Process
             {
@@ -148,17 +177,29 @@ namespace Vector
         public string   Module   { get; set; } = string.Empty;
         public string   Type     { get; set; } = string.Empty; // finding | status | done | error
         public string   Severity { get; set; } = "info";
-        public string   Title    { get; set; } = string.Empty;
-        public string   Detail   { get; set; } = string.Empty;
-        public string   Fix      { get; set; } = string.Empty;
-        public string   Status   { get; set; } = string.Empty;
-        public int      Score    { get; set; } = 0;
-        public string   Raw      { get; set; } = string.Empty;
+        public string   Title      { get; set; } = string.Empty;
+        public string   Detail     { get; set; } = string.Empty;
+        public string   Evidence   { get; set; } = string.Empty;
+        public string   Confidence { get; set; } = "Confirmed";
+        public string   Fix        { get; set; } = string.Empty;
+        public string   Status     { get; set; } = string.Empty;
+        public int      Score      { get; set; } = 0;
+        public int      Elapsed_Ms { get; set; } = 0;
+        public int      Count      { get; set; } = 0;
+        public string   Raw        { get; set; } = string.Empty;
     }
 
     public class ScanOptions
     {
-        public int      Depth   { get; set; } = 1;
-        public string[] Modules { get; set; } = Array.Empty<string>(); // populated by ScanEngine
+        public int      Depth           { get; set; } = 1;
+        public int      TimeoutSeconds  { get; set; } = 25;
+        public int      Workers         { get; set; } = 16;
+        public string   UserAgent       { get; set; } = $"Vector-OSINT/{Brand.Version}";
+        public bool     VerifyTls       { get; set; } = true;
+        public bool     FollowRedirects { get; set; } = true;
+        public bool     Jitter          { get; set; } = false;
+        public string   CustomHeader    { get; set; } = string.Empty;
+        public string   WatchPattern    { get; set; } = string.Empty;
+        public string[] Modules         { get; set; } = Array.Empty<string>(); // populated by ScanEngine
     }
 }

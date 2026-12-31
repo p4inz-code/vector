@@ -10,7 +10,7 @@ namespace Vector
             if (ex is null) return;
             try
             {
-                var line = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [{(fatal ? "FATAL" : "ERROR")}] {ex.GetType().Name}: {ex.Message}\n{ex.StackTrace}\n---\n";
+                var line = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [{(fatal ? "FATAL" : "ERROR")}] {ex}\n---\n";
                 Directory.CreateDirectory(AppSettings.LogsDir);
                 File.AppendAllText(LogFile, line);
             }

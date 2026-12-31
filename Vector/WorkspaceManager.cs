@@ -31,6 +31,7 @@ namespace Vector
 
         public static void Save(Workspace ws)
         {
+            Directory.CreateDirectory(AppSettings.WorkspacesDir);
             try
             {
                 ws.UpdatedAt = DateTime.Now.ToString("o");
@@ -64,6 +65,10 @@ namespace Vector
         }
 
         private static string SanitizeName(string name)
-            => string.Concat(name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+        {
+            var cleaned = string.Concat(name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c)).Trim();
+            if (string.IsNullOrEmpty(cleaned) || cleaned is "." or "..") return "workspace";
+            return cleaned;
+        }
     }
 }

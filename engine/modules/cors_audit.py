@@ -6,10 +6,10 @@ Detects wildcard origins, credential leaks, and origin reflection vulnerabilitie
 Legal use: Only run against targets you own or have written authorisation for.
 """
 
-import urllib.request
-import urllib.error
 import ssl
+import concurrent.futures
 from typing import Callable
+import requests
 
 TEST_ORIGINS = [
     "https://evil.com",
@@ -28,18 +28,15 @@ ENDPOINTS_DEEP = ENDPOINTS_STD + [
 def _probe_cors(base_url: str, endpoint: str, origin: str,
                 ctx: ssl.SSLContext) -> dict | None:
     url = base_url.rstrip("/") + endpoint
-    req = urllib.request.Request(url, headers={
-        "User-Agent":  "Vector/1.0",
-        "Origin":      origin,
-        "Accept":      "application/json, */*",
-    })
     try:
-        with urllib.request.urlopen(req, timeout=8, context=ctx) as r:
-            hdrs = {k.lower(): v for k, v in r.headers.items()}
-            return {"status": r.status, "headers": hdrs, "endpoint": endpoint, "origin": origin}
-    except urllib.error.HTTPError as e:
-        hdrs = {k.lower(): v for k, v in e.headers.items()}
-        return {"status": e.code, "headers": hdrs, "endpoint": endpoint, "origin": origin}
+        r = requests.get(
+            url,
+            headers={"Origin": origin, "Accept": "application/json, */*"},
+            timeout=4,
+            allow_redirects=False,
+        )
+        hdrs = {k.lower(): v for k, v in r.headers.items()}
+        return {"status": r.status_code, "headers": hdrs, "endpoint": endpoint, "origin": origin}
     except Exception:
         return None
 
@@ -47,9 +44,13 @@ def _probe_cors(base_url: str, endpoint: str, origin: str,
 def _analyse(result: dict, target: str) -> list[tuple]:
     """Returns list of (severity, title, detail, fix) issues."""
     issues = []
+    status   = result.get("status", 0)
     hdrs     = result["headers"]
     endpoint = result["endpoint"]
     origin   = result["origin"]
+
+    if status == 404 or status >= 500:
+        return []  # Ignore non-existent or errored routes
 
     acao = hdrs.get("access-control-allow-origin", "")
     acac = hdrs.get("access-control-allow-credentials", "").lower()
@@ -83,13 +84,15 @@ def _analyse(result: dict, target: str) -> list[tuple]:
                 msg + " An attacker can read responses from this endpoint cross-origin.",
                 "Implement a strict origin whitelist instead of reflecting the Origin."))
 
-    # Wildcard without credentials — lower severity but still worth flagging
+    # Wildcard without credentials — informational on static root, medium on API paths
     elif acao == "*":
-        issues.append(("medium",
+        is_api = any(k in endpoint for k in ("api", "graphql", "auth", "user", "admin", "token", "config"))
+        sev = "medium" if is_api else "info"
+        issues.append((sev,
             f"CORS: Wildcard origin on {endpoint}",
-            f"Access-Control-Allow-Origin: * on {endpoint}. "
+            f"Access-Control-Allow-Origin: * on {endpoint} (without Allow-Credentials). "
             f"Any website can read unauthenticated responses from this endpoint.",
-            "Restrict ACAO to trusted origins unless the endpoint serves fully public data."))
+            "Restrict ACAO to trusted origins unless the endpoint serves intentionally public data."))
 
     # null origin accepted
     elif acao == "null" or (origin == "null" and acao == "null"):
@@ -124,20 +127,23 @@ def run(target: str, depth: int, emit_finding: Callable) -> list:
                  f"Testing {len(endpoints)} endpoints × {len(test_origins)} origins on {target}.", "")
 
     seen_issues = set()
-
-    for endpoint in endpoints:
-        for origin in test_origins:
-            result = _probe_cors(base_url, endpoint, origin, ctx)
+    pairs = [(ep, orig) for ep in endpoints for orig in test_origins]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
+        futs = [ex.submit(_probe_cors, base_url, ep, orig, ctx) for ep, orig in pairs]
+        for fut in concurrent.futures.as_completed(futs):
+            result = fut.result()
             if not result:
                 continue
 
             issues = _analyse(result, target)
             for sev, title, detail, fix in issues:
-                key = (title, endpoint)
+                key = (title, result["endpoint"])
                 if key in seen_issues:
                     continue
                 seen_issues.add(key)
                 emit_finding("cors", sev, title, detail, fix)
+                findings.append({"module": "cors", "severity": sev,
+                                  "title": title, "detail": detail, "fix": fix})
                 findings.append({"module": "cors", "severity": sev,
                                   "title": title, "detail": detail, "fix": fix})
 

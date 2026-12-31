@@ -1,39 +1,40 @@
 # Vector OSINT
 
-A local-first Windows desktop OSINT and attack-surface intelligence workbench by Atharva Patil (p4inz) at P4inz Interactive Labs.
+A local-first Windows OSINT and attack-surface intelligence workbench by Atharva Patil (p4inz) at P4inz Interactive Labs.
 
-Vector combines a C# / WPF (.NET 8) desktop app with a Python 3.10+ multi-phase scan engine that streams NDJSON events over stdout.
+Vector combines a C# / WPF (.NET 8) desktop workbench with a 36-module Python 3.10+ scan engine that streams NDJSON events locally with zero telemetry.
 
-## What it does
+## Key capabilities
 
-- Runs 29 intelligence and assessment modules across 4 execution phases.
-- Covers passive infrastructure recon (subdomains, DNS, WHOIS, GeoIP/ASN, Shodan passive, MX/SPF/DMARC, email breach intel, SSL/TLS and cert chain checks).
-- Covers web and network checks (tech fingerprinting, headers, CSP, cookies, CORS, WAF/CDN detection, info disclosure, CMS checks, API discovery, subdomain takeover, port scan with nmap or raw socket fallback, CVE lookup).
-- Saves scan history in local SQLite and snapshots in local JSON workspaces.
-- Exports findings to JSON, plain text, Markdown, and formula-safe CSV.
+- Executes 36 keyless intelligence modules across 4 concurrent phases (Passive Recon, Web & Policy, Network & DNS, Deep Tech & CVE).
+- Covers Wayback URL intelligence, redacted JS secret scanning, cloud storage enumeration, CDN origin discovery, BGP/RPKI validation, Well-Known/OIDC discovery, DNS (`CAA`/`DNSKEY`), and mail security (`SPF`/`DMARC`/`DKIM`/`MTA-STS`/`TLSRPT`/`BIMI`).
+- Visualizes attack surfaces with a 5-column layered Entity Relationship Graph (`Ctrl+G`) and supports 1-click IOC Pivoting (`Hosts`, `IPs`, `CVEs`, `Emails`).
+- Runs background Scheduled Drift Watch intervals (`6h`, `12h`, `24h`, `7d`) backed by SQLite WAL storage and `ScanDiff` baseline comparison.
+- Saves password-protected `VECCASE2` encrypted vaults (310,000 PBKDF2-SHA512 iterations, HKDF app binding, AES-256-GCM AAD) and exports SARIF 2.1.0, XML, NDJSON, HTML, JSON, Markdown, TXT, and formula-safe CSV.
 
 ## Requirements
 
-- Windows 10 (1903 or later) or Windows 11
-- .NET 8 SDK
-- Python 3.10 or newer on PATH
-- Optional: `nmap` and `whois` on PATH for fuller service and registration output
+- Windows 10 (1903+) or Windows 11 (x64, standard user account, no administrator elevation required)
+- .NET 8 Desktop Runtime / SDK (`net8.0-windows`)
+- Python 3.10 or newer on `PATH`
+- Optional: `nmap` and `whois` on `PATH` for deeper banner and registrar data (built-in socket and RDAP fallbacks run automatically when absent)
 
-## Build and run
+## Build and test locally
 
 ```powershell
-cd engine
-pip install -r requirements.txt
+pip install -r engine\requirements.txt
+python -m unittest discover -s engine\tests -v
 
-cd ..\Vector
-dotnet build
+dotnet test Vector.Tests\Vector.Tests.csproj --configuration Release
+dotnet publish Vector\Vector.csproj --configuration Release -o Vector\bin\Release\publish
 ```
 
-Or run `DEV_BUILD_AND_RUN.bat` from the repo root.
+Or run `DEV_BUILD_AND_RUN.bat` from the repository root.
 
 ## Links
 
-- Website: https://atharvapatil.tech
+- Documentation & Vector Lite: https://p4inz-code.github.io/vector/
+- Author portfolio: https://atharvapatil.tech
 - Security policy: [SECURITY.md](SECURITY.md)
 - Support: [SUPPORT.md](SUPPORT.md)
 - Changelog: [CHANGELOG.md](CHANGELOG.md)

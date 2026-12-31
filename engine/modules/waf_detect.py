@@ -152,9 +152,11 @@ def run(target: str, depth: int, emit_finding: Callable) -> list:
             pass
 
         for hdr_name, hdr_val in BYPASS_PROBES:
-            probe_hdrs, _ = _fetch(target, ctx, extra_headers={hdr_name: hdr_val})
-            # If response differs significantly, WAF may be trusting injected IP
-            if probe_hdrs and probe_hdrs != headers:
+            probe_hdrs, probe_status = _fetch(target, ctx, extra_headers={hdr_name: hdr_val})
+            if not probe_hdrs or baseline_status is None:
+                continue
+            # Only flag bypass if blocked baseline (401/403/406/429) flips to success (2xx/3xx)
+            if baseline_status in (401, 403, 406, 429) and 200 <= probe_status < 400:
                 bypass_success.append(hdr_name)
 
         if bypass_success:

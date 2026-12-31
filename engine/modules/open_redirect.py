@@ -10,7 +10,9 @@ import urllib.request
 import urllib.error
 import ssl
 import urllib.parse
+import concurrent.futures
 from typing import Callable
+import requests
 
 # Common redirect parameter names
 REDIRECT_PARAMS = [
@@ -46,30 +48,9 @@ def _build_test_urls(base: str, endpoint: str) -> list[str]:
 
 def _probe(url: str, ctx: ssl.SSLContext) -> tuple[str, int, str] | None:
     """Returns (url, status, location_header) if redirect detected."""
-    req = urllib.request.Request(url, headers={
-        "User-Agent": "Mozilla/5.0 (Vector Security Audit)",
-        "Accept": "text/html,*/*",
-    })
     try:
-        # Don't follow redirects — we want to catch the Location header
-        opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor())
-        opener.addheaders = [
-            ("User-Agent", "Mozilla/5.0 (Vector Security Audit)"),
-        ]
-        # Use a no-redirect handler
-        class NoRedirect(urllib.request.HTTPRedirectHandler):
-            def redirect_request(self, *args, **kwargs):
-                return None
-
-        no_follow = urllib.request.build_opener(NoRedirect(), urllib.request.HTTPSHandler(context=ctx))
-        with no_follow.open(url, timeout=7) as r:
-            loc = r.headers.get("Location", "")
-            return url, r.status, loc
-    except urllib.error.HTTPError as e:
-        loc = e.headers.get("Location", "")
-        if e.code in (301, 302, 303, 307, 308) and loc:
-            return url, e.code, loc
-        return None
+        r = requests.get(url, allow_redirects=False, timeout=4)
+        return url, r.status_code, r.headers.get("Location", "")
     except Exception:
         return None
 
@@ -116,11 +97,22 @@ def run(target: str, depth: int, emit_finding: Callable) -> list:
                  f"Testing {len(endpoints)} endpoints with {len(REDIRECT_PARAMS)} parameter names.", "")
 
     seen_params = set()
-
+    active_urls = []
     for endpoint in endpoints:
-        test_urls = _build_test_urls(base_url, endpoint)
-        for test_url in test_urls:
-            result = _probe(test_url, ctx)
+        try:
+            r0 = requests.get(f"{base_url}{endpoint}", allow_redirects=False, timeout=3)
+            if r0.status_code == 404:
+                continue
+        except Exception:
+            continue
+        for test_url in _build_test_urls(base_url, endpoint):
+            active_urls.append((endpoint, test_url))
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
+        futs = {ex.submit(_probe, u, ctx): (ep, u) for ep, u in active_urls}
+        for fut in concurrent.futures.as_completed(futs):
+            endpoint, test_url = futs[fut]
+            result = fut.result()
             if not result:
                 continue
 

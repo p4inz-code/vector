@@ -20,9 +20,9 @@ SIGNATURES = {
         (r"x-powered-by",     r"PHP/([\d.]+)",         lambda m: f"PHP {m.group(1)}",         "Language"),
         (r"x-powered-by",     r"ASP\.NET",             lambda m: "ASP.NET",                    "Framework"),
         (r"x-generator",      r"(.+)",                 lambda m: m.group(1).strip(),           "Generator"),
-        (r"x-drupal-cache",   r".*",                   lambda m: "Drupal",                     "CMS"),
-        (r"x-pingback",       r".*",                   lambda m: "WordPress",                  "CMS"),
-        (r"x-shopify-stage",  r".*",                   lambda m: "Shopify",                    "Ecommerce"),
+        (r"x-drupal-cache",   r".+",                   lambda m: "Drupal",                     "CMS"),
+        (r"x-pingback",       r".+",                   lambda m: "WordPress",                  "CMS"),
+        (r"x-shopify-stage",  r".+",                   lambda m: "Shopify",                    "Ecommerce"),
     ],
     "body": [
         (r"wp-content",             "WordPress",   "CMS"),
@@ -65,6 +65,38 @@ def _fetch(url: str) -> tuple[dict, str]:
         return {}, ""
 
 
+_DETECTED_TECH_CACHE: dict[str, list[str]] = {}
+
+def detect_technologies(target: str) -> list[str]:
+    if target in _DETECTED_TECH_CACHE:
+        return _DETECTED_TECH_CACHE[target]
+    detected = {}
+    headers, body = {}, ""
+    for scheme in ["https", "http"]:
+        headers, body = _fetch(f"{scheme}://{target}")
+        if headers:
+            break
+    if not headers:
+        return []
+    for field, pattern, name_fn, category in SIGNATURES["headers"]:
+        val = headers.get(field, "")
+        if not val:
+            continue
+        m = re.search(pattern, val, re.IGNORECASE)
+        if m:
+            name = name_fn(m) if callable(name_fn) else name_fn
+            detected[name] = category
+    for entry in SIGNATURES["body"]:
+        pattern, name, category = entry
+        m = re.search(pattern, body, re.IGNORECASE)
+        if m:
+            actual_name = m.group(1).strip() if name is None and m.lastindex else name
+            if actual_name:
+                detected[actual_name] = category
+    res = list(detected.keys())
+    _DETECTED_TECH_CACHE[target] = res
+    return res
+
 def run(target: str, depth: int, emit_finding: Callable) -> list:
     findings  = []
     detected  = {}
@@ -83,6 +115,8 @@ def run(target: str, depth: int, emit_finding: Callable) -> list:
     # Header signatures
     for field, pattern, name_fn, category in SIGNATURES["headers"]:
         val = headers.get(field, "")
+        if not val:
+            continue
         m   = re.search(pattern, val, re.IGNORECASE)
         if m:
             name = name_fn(m) if callable(name_fn) else name_fn
@@ -96,6 +130,8 @@ def run(target: str, depth: int, emit_finding: Callable) -> list:
             actual_name = m.group(1).strip() if name is None and m.lastindex else name
             if actual_name:
                 detected[actual_name] = category
+
+    _DETECTED_TECH_CACHE[target] = list(detected.keys())
 
     if detected:
         detail = "\n".join(f"{cat}: {name}" for name, cat in sorted(detected.items(), key=lambda x: x[1]))

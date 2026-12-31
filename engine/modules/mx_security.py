@@ -5,6 +5,9 @@ Deep analysis of SPF, DMARC, DKIM, MX configuration.
 import subprocess, re, socket
 from typing import Callable
 
+from net_guard import safe_get
+from version import USER_AGENT
+
 def _dig(domain: str, rtype: str) -> list[str]:
     try:
         out = subprocess.check_output(
@@ -114,5 +117,41 @@ def run(target: str, depth: int, emit_finding: Callable) -> list:
                      " | ".join(mx[:3]), "")
     else:
         emit_finding("mx_security", "low", "No MX records", "Domain has no mail server configured.", "")
+
+    # MTA-STS (_mta-sts.<domain> TXT + policy)
+    mta_txt = _txt_records(f"_mta-sts.{target}")
+    if any("v=stsv1" in r.lower() for r in mta_txt):
+        pol = safe_get(
+            f"https://mta-sts.{target}/.well-known/mta-sts.txt",
+            timeout=5.0,
+            max_bytes=16384,
+            headers={"User-Agent": USER_AGENT},
+        )
+        mode_hint = "enforce" if (pol and "mode: enforce" in pol.text.lower()) else "testing/configured"
+        emit_finding("mx_security", "info", f"MTA-STS configured ({mode_hint})",
+                     " | ".join(mta_txt[:2]), "")
+    else:
+        emit_finding("mx_security", "low", "No MTA-STS policy (_mta-sts)",
+                     "Missing _mta-sts TXT record allows SMTP TLS downgrade on inbound mail delivery.",
+                     "Publish _mta-sts TXT (v=STSv1) and https://mta-sts.<domain>/.well-known/mta-sts.txt.")
+        findings.append({"module": "mx_security", "severity": "low",
+                          "title": "No MTA-STS policy",
+                          "detail": "Inbound SMTP transport downgrade risk.",
+                          "fix": "Deploy MTA-STS policy."})
+
+    # TLSRPT (_smtp._tls.<domain> TXT)
+    tlsrpt = _txt_records(f"_smtp._tls.{target}")
+    if any("v=tlsrptv1" in r.lower() for r in tlsrpt):
+        emit_finding("mx_security", "info", "SMTP TLS Reporting (TLSRPT) configured",
+                     " | ".join(tlsrpt[:2]), "")
+    else:
+        emit_finding("mx_security", "info", "No SMTP TLSRPT record (_smtp._tls)",
+                     "Publishing v=TLSRPTv1 enables visibility into external mail TLS delivery failures.", "")
+
+    # BIMI (default._bimi.<domain> TXT)
+    bimi = _txt_records(f"default._bimi.{target}")
+    if any("v=bimi1" in r.lower() for r in bimi):
+        emit_finding("mx_security", "info", "BIMI record present (default._bimi)",
+                     " | ".join(bimi[:2]), "")
 
     return findings

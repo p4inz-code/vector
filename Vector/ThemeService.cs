@@ -1,36 +1,40 @@
 namespace Vector
 {
     /// <summary>
-    /// Graphite &amp; Cobalt Dark/Light theme switcher (P4INZ_RULES #22).
+    /// Zinc-Obsidian Dark/Light theme switcher matching P4inz Interactive Labs desktop apps.
     /// </summary>
     public static class ThemeService
     {
         private static readonly (string Key, string DarkHex, string LightHex)[] Tokens =
         {
-            ("BgDeep",        "#0F1115", "#F1F5F9"),
-            ("BgSurface",     "#15181F", "#FFFFFF"),
-            ("BgCard",        "#1B1F28", "#FFFFFF"),
-            ("BgElevated",    "#232834", "#F8FAFC"),
-            ("BgHover",       "#2C3240", "#E2E8F0"),
-            ("Accent",        "#3B82F6", "#2563EB"),
-            ("AccentHover",   "#60A5FA", "#1D4ED8"),
-            ("AccentSubtle",  "#172238", "#EFF6FF"),
-            ("AccentBorder",  "#2A4470", "#BFDBFE"),
+            ("BgDeep",        "#09090B", "#F1F5F9"),
+            ("BgSurface",     "#0C0D12", "#FFFFFF"),
+            ("BgCard",        "#111217", "#FFFFFF"),
+            ("BgElevated",    "#181920", "#F8FAFC"),
+            ("BgHover",       "#23252E", "#E2E8F0"),
+            ("Accent",        "#F4F4F5", "#0F172A"),
+            ("AccentHover",   "#D4D4D8", "#1E293B"),
+            ("AccentFg",      "#09090B", "#FFFFFF"),
+            ("Signal",        "#3B82F6", "#2563EB"),
+            ("AccentSubtle",  "#181920", "#F1F5F9"),
+            ("AccentBorder",  "#3F3F46", "#CBD5E1"),
             ("Teal",          "#10B981", "#059669"),
-            ("TealSubtle",    "#0E2620", "#ECFDF5"),
+            ("TealSubtle",    "#0D231C", "#ECFDF5"),
             ("Danger",        "#EF4444", "#DC2626"),
-            ("DangerSubtle",  "#2D1518", "#FEF2F2"),
+            ("DangerSubtle",  "#2A1215", "#FEF2F2"),
             ("Warn",          "#F59E0B", "#D97706"),
-            ("WarnSubtle",    "#2C210C", "#FFFBEB"),
-            ("Info",          "#38BDF8", "#0284C7"),
-            ("InfoSubtle",    "#102436", "#F0F9FF"),
-            ("TextPrimary",   "#F1F5F9", "#0F172A"),
-            ("TextSecondary", "#A0A8B8", "#475569"),
-            ("TextMuted",     "#7E8698", "#64748B"),
-            ("TextAccent",    "#60A5FA", "#2563EB"),
-            ("Border",        "#262C38", "#CBD5E1"),
-            ("BorderStrong",  "#364052", "#94A3B8"),
+            ("WarnSubtle",    "#291D0B", "#FFFBEB"),
+            ("Info",          "#3B82F6", "#2563EB"),
+            ("InfoSubtle",    "#101D33", "#EFF6FF"),
+            ("TextPrimary",   "#F4F4F5", "#09090B"),
+            ("TextSecondary", "#B4B4BE", "#3F3F46"),
+            ("TextMuted",     "#8E8E98", "#52525B"),
+            ("TextAccent",    "#E4E4E7", "#18181B"),
+            ("Border",        "#27272A", "#CBD5E1"),
+            ("BorderStrong",  "#3F3F46", "#94A3B8"),
         };
+
+        public static event Action? ThemeChanged;
 
         public static void Apply(bool dark)
         {
@@ -42,6 +46,7 @@ namespace Vector
                 var color = (Color)System.Windows.Media.ColorConverter.ConvertFromString(dark ? darkHex : lightHex);
                 res[key] = new SolidColorBrush(color);
             }
+            ThemeChanged?.Invoke();
         }
     }
 }

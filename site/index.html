@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Vector · Local-first OSINT and attack-surface auditing</title>
+  <meta name="description" content="36 local intelligence modules for Windows, Entity Relationship Graph, 1-Click IOC Pivoting, Scheduled Drift Watch, VECCASE2 vaults, and Vector Lite browser checks.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Vector OSINT · P4inz Interactive Labs">
+  <meta property="og:description" content="Local-first OSINT and attack-surface workbench for Windows and passive browser checks.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/plain" title="LLMs Index" href="llms.txt">
+  <link rel="stylesheet" href="styles.css?v=8">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Vector OSINT",
+        "operatingSystem": "Windows 10, Windows 11",
+        "applicationCategory": "SecurityApplication",
+        "softwareVersion": "2.0.0",
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    ]
+  }
+  </script>
+  <script>(function(){var s=localStorage.getItem('vector-theme')||'system';if(s==='light'||s==='dark')document.documentElement.setAttribute('data-theme',s);})();</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+          <path d="M 12,2 L 21,6.5 V 13.5 C 21,17.8 17.2,20.8 12,22 C 6.8,20.8 3,17.8 3,13.5 V 6.5 Z M 7.5,8.5 L 12,17 L 16.5,8.5 M 12,4.5 V 7.5"/>
+        </svg>
+        <span>Vector</span>
+        <span class="ver-pill">v2.0.0</span>
+      </a>
+
+      <nav class="nav" aria-label="Main">
+        <a href="index.html" aria-current="page">Overview</a>
+        <a href="guide.html">Modules</a>
+        <a href="security.html">Security</a>
+        <a href="downloads.html">Downloads</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="header-theme-btn" type="button" class="icon-btn" aria-label="Toggle light or dark theme" title="Toggle theme">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn primary sm header-cta" href="downloads.html">Download v2.0.0</a>
+        <button id="mobile-menu-btn" type="button" class="icon-btn menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile" hidden>
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="guide.html">Modules (36)</a>
+      <a href="security.html">Security Architecture</a>
+      <a href="downloads.html">Downloads &amp; Source</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-intro">
+      <div class="wrap hero-grid">
+        <div>
+          <h1>Local-first OSINT and attack-surface auditing.</h1>
+          <p>
+            Vector v2.0.0 combines a native .NET 8 WPF workbench with 36 keyless Python modules.
+            Inspect Wayback archives, JS secrets, cloud buckets, CDN origin IPs, BGP RPKI status, Entity Graphs, and Scheduled Drift Watch locally with zero telemetry.
+          </p>
+          <div class="actions-row">
+            <a class="btn primary" href="downloads.html">Download v2.0.0</a>
+            <a class="btn" href="guide.html">36-Module Reference</a>
+            <a class="btn" href="https://github.com/p4inz-code/vector" target="_blank" rel="noopener">Source on GitHub</a>
+          </div>
+          <div class="meta-caption">Windows 10 / 11 x64 · GNU GPLv3 · Local SQLite WAL · VECCASE2 vaults</div>
+        </div>
+
+        <aside class="spec-card" aria-label="Workbench specifications">
+          <div class="spec-card-head">
+            <span>WORKBENCH SUMMARY</span>
+            <span>KEYLESS</span>
+          </div>
+          <div class="spec-card-row">
+            <span class="spec-card-k">Intelligence Modules</span>
+            <span class="spec-card-v">36 / 4 Phases</span>
+          </div>
+          <div class="spec-card-row">
+            <span class="spec-card-k">Attack-Surface Graph</span>
+            <span class="spec-card-v">5-Column DAG</span>
+          </div>
+          <div class="spec-card-row">
+            <span class="spec-card-k">Continuous Monitoring</span>
+            <span class="spec-card-v">6h · 12h · 24h · 7d</span>
+          </div>
+          <div class="spec-card-row">
+            <span class="spec-card-k">Encrypted Cases</span>
+            <span class="spec-card-v">VECCASE2 (AES-GCM)</span>
+          </div>
+          <div class="spec-card-row">
+            <span class="spec-card-k">Report Exports</span>
+            <span class="spec-card-v">8 Formats (SARIF 2.1)</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="analyzer" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Vector Lite (Browser Check)</h2>
+        </div>
+        <p class="section-sub">Runs passive DoH (<code>CAA</code>, <code>DNSKEY</code>, <code>SPF</code>, <code>DMARC</code>, <code>MTA-STS</code>, <code>TLSRPT</code>, <code>BIMI</code>), RDAP, GeoIP, and Certificate Transparency queries from your browser without sending targets to P4inz servers.</p>
+
+        <div class="tool-panel">
+          <form id="scan-form">
+            <label for="target-input" class="field-label">Target domain, IPv4, or comma-separated list</label>
+            <div class="input-row">
+              <input id="target-input" class="text-input" type="text" placeholder="example.com" autocomplete="off" spellcheck="false" required>
+              <div class="input-actions">
+                <button id="scan-btn" type="submit" class="btn primary">Analyze</button>
+                <button id="export-lite-btn" type="button" class="btn" disabled>Export TXT</button>
+                <button id="export-json-btn" type="button" class="btn" disabled>Export JSON</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="tool-status">
+            <span id="lite-status">Enter an authorized domain or IPv4 above to inspect mail posture, DNSSEC, CAA, registration, ASN, and CT entries.</span>
+            <span id="lite-score-pill" hidden>Risk score: 0/100</span>
+          </div>
+
+          <div id="lite-results-area" hidden>
+            <div id="posture-grid" class="posture-grid" aria-label="Domain security posture summary"></div>
+
+            <div class="results-split">
+              <div class="box">
+                <div class="box-head">
+                  <h3>Findings</h3>
+                  <span id="findings-count" style="font:500 11.5px/1 var(--font-mono);color:var(--muted);">0 findings</span>
+                </div>
+                <div id="findings-list" class="findings-list"></div>
+              </div>
+
+              <div class="box">
+                <div class="box-head">
+                  <div class="tabs" role="tablist">
+                    <button type="button" class="tab active" data-tab="dns" role="tab" aria-selected="true">DNS &amp; Mail</button>
+                    <button type="button" class="tab" data-tab="rdap" role="tab" aria-selected="false">RDAP</button>
+                    <button type="button" class="tab" data-tab="geo" role="tab" aria-selected="false">GeoIP</button>
+                    <button type="button" class="tab" data-tab="ct" role="tab" aria-selected="false">CT Logs</button>
+                  </div>
+                  <button id="copy-tab-btn" type="button" class="btn sm">Copy</button>
+                </div>
+                <pre id="res-dns" class="tab-panel">Waiting...</pre>
+                <pre id="res-rdap" class="tab-panel" hidden>Waiting...</pre>
+                <pre id="res-geo" class="tab-panel" hidden>Waiting...</pre>
+                <pre id="res-ct" class="tab-panel" hidden>Waiting...</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap split-2">
+        <div>
+          <h2>Desktop Architecture</h2>
+          <p style="font-size:13.5px;color:var(--text-sec);margin-top:8px;">Browser CORS rules restrict raw TCP/TLS sockets and cross-origin HTTP header audits. Vector Desktop executes deep inspection locally.</p>
+        </div>
+        <div class="spec-list">
+          <div class="spec-row">
+            <div class="spec-k">36 Modules</div>
+            <div class="spec-v">16 Passive Recon, 10 Web &amp; Policy, 5 Network &amp; DNS, and 5 Deep Tech &amp; CVE modules (including Wayback, redacted JS secrets, cloud buckets, BGP RPKI, OIDC, and CDN origin checks). <a href="guide.html">Browse the full index</a>.</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-k">Graph &amp; Pivot</div>
+            <div class="spec-v">Visualize 5-column entity graphs (Target to Hosts, IPs/ASNs, Surfaces, and Exposure Chains) and pivot directly from extracted IOCs into follow-up or batch scans.</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-k">Scheduled Drift</div>
+            <div class="spec-v">Run recurring passive monitors (<code>6h</code> to <code>7d</code>) backed by SQLite WAL; <code>ScanDiff</code> compares baselines and alerts on new exposures.</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-k">VECCASE2 Vaults</div>
+            <div class="spec-v">Password-protected containers use 310,000 PBKDF2-SHA512 iterations, HKDF app binding, and AES-256-GCM AAD. <a href="security.html">Read the security model</a>.</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-k">Triage &amp; Exports</div>
+            <div class="spec-v">Tag findings as Verified or False Positive with analyst notes, extract IPs/hosts/CVEs via <code>IOCs</code>, and export SARIF 2.1.0, XML, NDJSON, HTML, CSV, Markdown, JSON, or TXT.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Editions</h2>
+          <a href="downloads.html" style="font-size:13.5px;">Open Download Center</a>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Scope</th>
+                <th>Vector Lite (Browser)</th>
+                <th>Portable (Vector.exe)</th>
+                <th>Installer (VectorSetup.exe)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>DNS, CAA, MTA-STS, SPF/DMARC, RDAP, GeoIP, CT</td>
+                <td>Yes (CORS-safe public APIs)</td>
+                <td>Yes (DNS/HTTP cache + 4-phase runner)</td>
+                <td>Yes (DNS/HTTP cache + 4-phase runner)</td>
+              </tr>
+              <tr>
+                <td>Web Policy, JS Secrets, Cloud, Ports, CVE</td>
+                <td>Blocked by browser CORS</td>
+                <td>All 36 modules + Entity Graph + IOC Pivot</td>
+                <td>All 36 modules + Entity Graph + IOC Pivot</td>
+              </tr>
+              <tr>
+                <td>Batch, Drift Watch &amp; AFK Keep-Awake</td>
+                <td>Batch checks only</td>
+                <td>Scheduled Drift Watch + 64 workers</td>
+                <td>Scheduled Drift Watch + 64 workers</td>
+              </tr>
+              <tr>
+                <td>Storage, Doctor &amp; Updates</td>
+                <td>TXT / JSON download</td>
+                <td>VECCASE2 + 8 report formats</td>
+                <td>All exports + System Doctor + Release Check</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <span>Vector OSINT · GNU GPLv3 · © 2026 Atharva Patil (p4inz), P4inz Interactive Labs</span>
+      <div class="footer-links">
+        <a href="downloads.html">Downloads</a>
+        <a href="guide.html">Modules</a>
+        <a href="security.html">Security</a>
+        <a href="https://github.com/p4inz-code/vector" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://atharvapatil.tech" target="_blank" rel="noopener">P4inz Labs</a>
+        <a href="llms.txt">llms.txt</a>
+        <a href="security.txt">security.txt</a>
+      </div>
+      <span class="theme-seg" role="group" aria-label="Theme">
+        <button type="button" data-theme-set="system" aria-pressed="true">System</button>
+        <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+      </span>
+    </div>
+  </footer>
+
+  <script src="site.js?v=8" defer></script>
+  <script src="app.js?v=8" defer></script>
+</body>
+</html>

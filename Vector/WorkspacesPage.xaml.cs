@@ -29,6 +29,12 @@ namespace Vector
 
         private void OnRefresh(object sender, RoutedEventArgs e) => Load();
 
+        private void OnOpenCase(object sender, RoutedEventArgs e)
+        {
+            if (Window.GetWindow(this) is MainWindow mw)
+                mw.OpenEncryptedCaseFile();
+        }
+
         private void OnLoad(object sender, RoutedEventArgs e)
         {
             if (sender is not Button b || b.Tag is not string name) return;
@@ -36,10 +42,7 @@ namespace Vector
             if (ws is null) { ToastService.Show("Workspace not found.", ToastKind.Error); return; }
 
             if (Window.GetWindow(this) is MainWindow mw)
-            {
-                ScanState.PendingTarget = ws.Target;
-                mw.Navigate("scan");
-            }
+                mw.OpenWorkspace(ws);
         }
 
         private void OnDelete(object sender, RoutedEventArgs e)
